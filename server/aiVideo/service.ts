@@ -11,8 +11,9 @@ import {
   WorkerUnavailableError,
 } from "./workerClient";
 import { isRecord, parseGenerationRequest } from "./protocol";
+import firebaseConfig from "../../firebase-applet-config.json";
 
-const PROJECT_ID = process.env.FIREBASE_PROJECT_ID?.trim() ?? "";
+const PROJECT_ID = process.env.FIREBASE_PROJECT_ID?.trim() || firebaseConfig.projectId;
 const requestWindows = new Map<string, { startedAt: number; count: number }>();
 const jobWindows = new Map<string, { startedAt: number; count: number }>();
 
