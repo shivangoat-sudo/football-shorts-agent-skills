@@ -51,9 +51,6 @@ export async function importColabMp4(
   if (boxType !== "ftyp" || boxSize < 16 || boxSize > file.size) {
     throw new Error("Dit bestand heeft geen geldige MP4-containerheader.");
   }
-  if (!globalThis.crypto?.subtle) {
-    throw new Error("Deze browser ondersteunt geen SHA-256-controle.");
-  }
   if (file.size < 100_000) {
     throw new Error("Het MP4-bestand lijkt onvolledig of ongeldig.");
   }
