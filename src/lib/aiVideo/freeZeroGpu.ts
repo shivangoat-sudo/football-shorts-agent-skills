@@ -127,13 +127,14 @@ export async function generateFreeZeroGpuVideo(options: {
     try {
       for await (const event of job) {
         throwIfAborted(signal);
+        const eventType = (event as unknown as { type?: string }).type;
 
-        if (event.type === "error") {
+        if (eventType === "error") {
           const failure = event as unknown as { error?: unknown; message?: string };
           throw new Error(typeof failure.message === "string" ? failure.message : String(failure.error ?? "De Hugging Face-videomotor gaf een fout terug."));
         }
 
-        if (event.type === "status") {
+        if (eventType === "status") {
           const status = event as unknown as { stage?: string; position?: number; eta?: number; message?: string };
           if (status.stage === "error" || status.stage === "failed") {
             throw new Error(status.message || "De Hugging Face-videomotor heeft de scène afgebroken.");
@@ -152,7 +153,7 @@ export async function generateFreeZeroGpuVideo(options: {
           continue;
         }
 
-        if (event.type !== "data") continue;
+        if (eventType !== "data") continue;
         const data = (event as unknown as { data?: unknown[] }).data;
         const file = Array.isArray(data) ? extractFile(data[0]) : null;
         if (!file) continue;
