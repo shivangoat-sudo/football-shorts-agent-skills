@@ -27,7 +27,7 @@ export async function installTouchlineEngine(accessToken: string): Promise<Insta
     const message = error instanceof Error ? error.message : String(error);
     if (!/already exists|already_created|409/i.test(message)) {
       if (/403|forbidden|not allowed|permission/i.test(message)) {
-        throw new Error("Hugging Face heeft het aanmaken van een eigen ZeroGPU-Space geweigerd. Een gratis account kan de publieke ZeroGPU-modellen gebruiken, maar mag niet altijd zelf ZeroGPU-hardware aanvragen. Je hebt toegang via een ZeroGPU-communitygrant of een betaald plan nodig; ik maak geen CPU-only Space aan die niet kan genereren.");
+        throw new Error("Hugging Face heeft het aanmaken van de Space geweigerd. Controleer of je token schrijfrechten heeft en of je account in aanmerking komt voor ZeroGPU-hosting (persoonlijk account, geverifieerd e-mailadres en ouder dan 30 dagen). Anders is een communitygrant of betaald plan nodig.");
       }
       throw new Error(`De eigen Space kon niet worden aangemaakt: ${message}`);
     }
@@ -44,7 +44,7 @@ export async function installTouchlineEngine(accessToken: string): Promise<Insta
   if (!hardwareResponse.ok) {
     const detail = await hardwareResponse.text();
     if (hardwareResponse.status === 403 || hardwareResponse.status === 401) {
-      throw new Error("Hugging Face heeft het aanvragen van ZeroGPU geweigerd. Het aanmaken van een Space is gratis, maar eigen GPU-hardware vereist een ZeroGPU-communitygrant of een in aanmerking komend betaald plan. Ik ga geen CPU-only engine installeren die niet bruikbaar is.");
+      throw new Error("Hugging Face heeft het aanvragen van ZeroGPU geweigerd. Gratis persoonlijke accounts in goede staat (geverifieerd e-mailadres en ouder dan 30 dagen) mogen maximaal twee ZeroGPU-Spaces hosten. Controleer die voorwaarden of vraag een communitygrant aan. Ik installeer geen CPU-only engine die niet bruikbaar is.");
     }
     throw new Error(`ZeroGPU-hardware kon niet worden ingesteld (HTTP ${hardwareResponse.status}): ${detail.slice(0, 240)}`);
   }
