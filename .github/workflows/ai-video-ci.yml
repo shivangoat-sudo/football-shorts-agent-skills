@@ -36,5 +36,8 @@ jobs:
       - name: Run AI Video Studio tests
         run: npm run test:ai-video
 
+      - name: Type-check server and Netlify API
+        run: npm run typecheck:server
+
       - name: Run production build
         run: npm run build
