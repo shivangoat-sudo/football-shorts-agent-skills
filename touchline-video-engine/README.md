@@ -16,10 +16,9 @@ A self-managed Gradio/ZeroGPU Space that runs the open Wan2.1-T2V-1.3B Diffusers
 
 ## Deploy
 
-1. Create a new **Gradio** Space on Hugging Face and select **ZeroGPU** hardware.
-2. Copy the contents of this folder into that Space repository.
-3. Keep the Space public for the free ZeroGPU tier. Do not put private material in prompts.
-4. Add the Space URL in Touchline's Video Engine settings.
+1. In Touchline, paste a Hugging Face token with write access and click **Maak mijn eigen Video Engine aan**. The app creates the public Gradio Space and uploads these files automatically.
+2. The account must be allowed to provision ZeroGPU hardware. If Hugging Face rejects the hardware request on a free account, a ZeroGPU community grant or an eligible paid plan is required. Do not continue with CPU-only hardware: Wan video generation is not practical on the free CPU tier.
+3. Wait for the Space build and model download to finish. The Space ID is saved in Touchline; subsequent generation stays inside the Touchline interface.
 
 The model weights are downloaded from the public Wan-AI model repository at first startup. The Space runs inference; Touchline handles project planning, clip assembly and final publishing.
 
@@ -27,7 +26,7 @@ The model weights are downloaded from the public Wan-AI model repository at firs
 
 - Wan2.1 T2V 1.3B, text-to-video, 480p landscape.
 - Experimental short clips; initial profile uses 41 frames (about 2.7 seconds at 15 fps) and 8 denoising steps to fit shared free compute more realistically. Generation time and successful completion are not guaranteed.
-- Hugging Face ZeroGPU free accounts currently receive 5 GPU minutes per 24-hour quota window. Queueing and quota can limit output.
+- Hugging Face documents 5 GPU minutes per 24-hour quota window for free users invoking ZeroGPU Spaces. This is separate from permission to create/host your own ZeroGPU Space; free accounts may need a community grant to provision ZeroGPU hardware. Queueing and quota can limit output.
 - ZeroGPU currently requires Gradio Spaces. This is infrastructure hosting our code, not an external video-generation API.
 - No audio generation in this first version.
 
