@@ -32,7 +32,9 @@ function waitForVideoMetadata(url: string): Promise<{ durationSec: number; width
 /** Imports a real user-selected MP4 from the interactive Colab notebook. */
 export async function importColabMp4(
   file: File,
-  suggestedTitle = ""
+  suggestedTitle = "",
+  expectedAspectRatio?: "9:16" | "16:9",
+  expectedDurationSec?: number
 ): Promise<ExportedShortResult> {
   if (!file || file.size < 16 || file.size > MAX_IMPORT_BYTES) {
     throw new Error("Kies een MP4-bestand tussen 16 bytes en 500 MB.");
@@ -52,8 +54,7 @@ export async function importColabMp4(
   if (!globalThis.crypto?.subtle) {
     throw new Error("Deze browser ondersteunt geen SHA-256-controle.");
   }
-  const digest = await globalThis.crypto.subtle.digest("SHA-256", await file.arrayBuffer());
-  if (!digest || file.size < 100_000) {
+  if (file.size < 100_000) {
     throw new Error("Het MP4-bestand lijkt onvolledig of ongeldig.");
   }
   const url = URL.createObjectURL(file);
@@ -67,6 +68,15 @@ export async function importColabMp4(
       metadata.height <= 0
     ) {
       throw new Error("De video heeft ongeldige duur- of afmetingsmetadata.");
+    }
+    if (expectedAspectRatio) {
+      const expectedRatio = expectedAspectRatio === "9:16" ? 9 / 16 : 16 / 9;
+      if (Math.abs(metadata.width / metadata.height - expectedRatio) > 0.035) {
+        throw new Error("De beeldverhouding van de MP4 komt niet overeen met het Touchline-project.");
+      }
+    }
+    if (expectedDurationSec !== undefined && Math.abs(metadata.durationSec - expectedDurationSec) > Math.max(1, expectedDurationSec * 0.02)) {
+      throw new Error("De gemeten MP4-duur wijkt te veel af van de aangevraagde projectduur.");
     }
     return {
       url,
