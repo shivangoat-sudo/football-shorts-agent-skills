@@ -1,6 +1,6 @@
 export const AI_VIDEO_CONTRACT_VERSION = 1 as const;
 export const AI_VIDEO_MIN_DURATION_SEC = 10;
-export const AI_VIDEO_MAX_DURATION_SEC = 30;
+export const AI_VIDEO_MAX_DURATION_SEC = 300;
 
 export const AI_VIDEO_ASPECT_RATIOS = ["9:16", "16:9", "1:1", "4:3"] as const;
 /** Aspect ratios supported by the free ZeroGPU route (portrait is center-cropped from landscape). */
