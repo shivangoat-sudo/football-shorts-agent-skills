@@ -44,3 +44,16 @@ jobs:
 
       - name: Run production build
         run: npm run build
+
+      - name: Package complete source archive
+        if: success()
+        run: git archive --format=zip --output=touchline-ai-video-studio-source.zip HEAD
+
+      - name: Upload source archive
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: touchline-ai-video-studio-source
+          path: touchline-ai-video-studio-source.zip
+          if-no-files-found: error
+          retention-days: 7
