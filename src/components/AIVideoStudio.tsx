@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { User } from "firebase/auth";
-import { fetchAIVideoApiStatus } from "../lib/aiVideo/api";
+import { createAIVideoIdempotencyKey, createAIVideoJob, fetchAIVideoApiStatus, fetchAIVideoJob } from "../lib/aiVideo/api";
+import { createAIVideoExportedShortResult } from "../lib/aiVideo/handoff";
+import type { ExportedShortResult } from "../lib/shortExporter";
 import { ImagePlus, Plus, Trash2, ArrowUp, ArrowDown, Film, ShieldAlert } from "lucide-react";
 import {
   AI_VIDEO_ASPECT_RATIOS,
@@ -8,6 +10,8 @@ import {
   AI_VIDEO_MIN_DURATION_SEC,
   type AIVideoDraft,
   type AIVideoSceneDraft,
+  type AIVideoModelCapabilities,
+  type AIVideoJob,
 } from "../lib/aiVideo/types";
 import { validateAIVideoDraft } from "../lib/aiVideo/validation";
 
@@ -38,14 +42,17 @@ function formatTime(seconds: number) {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-export default function AIVideoStudio({ authUser }: { authUser: User | null }) {
+export default function AIVideoStudio({ authUser, onGenerated }: { authUser: User | null; onGenerated: (result: ExportedShortResult) => void }) {
   const [draft, setDraft] = useState<AIVideoDraft>(initialDraft);
   const [selectedSceneId, setSelectedSceneId] = useState(initialDraft.scenes[0].id);
   const issues = useMemo(() => validateAIVideoDraft(draft), [draft]);
   const selectedScene = draft.scenes.find((scene) => scene.id === selectedSceneId) ?? draft.scenes[0];
   const [apiConnection, setApiConnection] = useState<"signed_out" | "checking" | "unconfigured" | "ready" | "error">("checking");
   const [apiMessage, setApiMessage] = useState("De AI Video API-status wordt gecontroleerd.");
-  const [availableModels, setAvailableModels] = useState<string[]>([]);
+  const [availableModels, setAvailableModels] = useState<AIVideoModelCapabilities[]>([]);
+  const [generationJob, setGenerationJob] = useState<AIVideoJob | null>(null);
+  const [generating, setGenerating] = useState(false);
+  const [generationError, setGenerationError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -62,7 +69,7 @@ export default function AIVideoStudio({ authUser }: { authUser: User | null }) {
     fetchAIVideoApiStatus(authUser, controller.signal)
       .then((status) => {
         if (!active) return;
-        setAvailableModels(status.models.map((model) => model.displayName));
+        setAvailableModels(status.models);
         if (status.worker.available) {
           setApiConnection("ready");
           setApiMessage("GPU-worker bereikbaar. De upload-, generatie- en previewstroom in de editor is nog niet aangesloten; de generatieknop blijft daarom uitgeschakeld.");
@@ -83,6 +90,66 @@ export default function AIVideoStudio({ authUser }: { authUser: User | null }) {
       controller.abort();
     };
   }, [authUser]);
+
+  const supportsReferenceImages = availableModels.some((model) => model.supportsReferenceImages);
+  const selectedModel = availableModels.find((model) => model.supportsVideo);
+
+  async function handleGenerate() {
+    if (!authUser || !selectedModel || generating || issues.length) return;
+    if (draft.characters.length > 0) {
+      setGenerationError("De huidige gratis Colab-worker ondersteunt nog geen referentiepersonages. Verwijder de personages om tekst-naar-video te genereren.");
+      return;
+    }
+    setGenerating(true);
+    setGenerationError("");
+    setGenerationJob(null);
+    try {
+      const scenes: AIVideoSceneDraft[] = [];
+      for (const scene of draft.scenes) {
+        let cursor = scene.startSec;
+        let part = 0;
+        while (cursor < scene.endSec - 0.001) {
+          const endSec = Math.min(scene.endSec, cursor + selectedModel.maxSingleClipDurationSec);
+          scenes.push({ ...scene, id: `${scene.id}-${part++}`, startSec: cursor, endSec, characterIds: [] });
+          cursor = endSec;
+        }
+      }
+      const request = {
+        contractVersion: 1 as const,
+        prompt: draft.prompt,
+        durationSec: draft.durationSec,
+        aspectRatio: draft.aspectRatio,
+        language: draft.language,
+        modelId: selectedModel.modelId,
+        resolution: selectedModel.supportedResolutions[0],
+        characters: [],
+        scenes,
+      };
+      let job = await createAIVideoJob(authUser, request, createAIVideoIdempotencyKey());
+      setGenerationJob(job);
+      const startedAt = Date.now();
+      while (["queued", "running", "assembling", "validating", "validating_output"].includes(job.status)) {
+        if (Date.now() - startedAt > 60 * 60 * 1000) {
+          throw new Error("De generatie duurt langer dan een uur. Controleer of de Colab-runtime nog actief is.");
+        }
+        await new Promise((resolve) => setTimeout(resolve, 4000));
+        job = await fetchAIVideoJob(authUser, job.id);
+        setGenerationJob(job);
+      }
+      if (job.status !== "completed" || !job.output) {
+        throw new Error(job.error?.message || job.statusMessage || "De generatie is niet voltooid.");
+      }
+      const response = await fetch(job.output.downloadUrl);
+      if (!response.ok) throw new Error("De MP4 kon niet worden opgehaald. Controleer of de Colab-sessie nog actief is.");
+      const blob = await response.blob();
+      const exported = await createAIVideoExportedShortResult(job, blob);
+      onGenerated(exported);
+    } catch (error) {
+      setGenerationError(error instanceof Error ? error.message : "De videogeneratie is mislukt.");
+    } finally {
+      setGenerating(false);
+    }
+  }
 
   function updateScene(id: string, patch: Partial<AIVideoSceneDraft>) {
     setDraft((current) => ({
