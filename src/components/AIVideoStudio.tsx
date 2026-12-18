@@ -3,7 +3,7 @@ import { importColabMp4 } from "../lib/aiVideo/manualImport";
 import type { ExportedShortResult } from "../lib/shortExporter";
 import { ImagePlus, Plus, Trash2, ArrowUp, ArrowDown, Film, ShieldAlert } from "lucide-react";
 import {
-  AI_VIDEO_ASPECT_RATIOS,
+  AI_VIDEO_COLAB_ASPECT_RATIOS,
   AI_VIDEO_MAX_DURATION_SEC,
   AI_VIDEO_MIN_DURATION_SEC,
   type AIVideoDraft,
@@ -191,7 +191,7 @@ export default function AIVideoStudio({ onGenerated }: { onGenerated: (result: E
               </label>
               <label className="ai-field">Beeldverhouding
                 <select value={draft.aspectRatio} onChange={(event) => setDraft((current) => ({ ...current, aspectRatio: event.target.value as AIVideoDraft["aspectRatio"] }))}>
-                  {AI_VIDEO_ASPECT_RATIOS.map((ratio) => <option key={ratio} value={ratio}>{ratio}</option>)}
+                  {AI_VIDEO_COLAB_ASPECT_RATIOS.map((ratio) => <option key={ratio} value={ratio}>{ratio}</option>)}
                 </select>
               </label>
               <label className="ai-field">Taal
