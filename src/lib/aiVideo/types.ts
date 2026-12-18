@@ -1,3 +1,4 @@
+export const AI_VIDEO_CONTRACT_VERSION = 1 as const;
 export const AI_VIDEO_MIN_DURATION_SEC = 10;
 export const AI_VIDEO_MAX_DURATION_SEC = 300;
 
@@ -42,6 +43,7 @@ export interface AIVideoDraft {
 
 /** Upload references first; the generation API receives opaque upload IDs only. */
 export interface AIVideoGenerationRequest {
+  contractVersion: typeof AI_VIDEO_CONTRACT_VERSION;
   prompt: string;
   durationSec: number;
   aspectRatio: AIVideoAspectRatio;
@@ -66,22 +68,25 @@ export interface AIVideoModelCapabilities {
   supportsMultipleReferenceImages: boolean;
   supportedAspectRatios: AIVideoAspectRatio[];
   supportedResolutions: string[];
+  /** Maximum duration for one generated scene/clip, not the assembled final video. */
   maxSingleClipDurationSec: number;
   maxReferenceImagesPerCharacter: number;
   metadataVersion: string;
 }
 
 export type AIVideoJobStatus =
-  | "queued"
+  | "draft"
   | "validating"
-  | "generating"
+  | "queued"
+  | "running"
   | "assembling"
-  | "quality_check"
+  | "validating_output"
   | "completed"
   | "failed"
   | "cancelled";
 
 export interface AIVideoJob {
+  contractVersion: typeof AI_VIDEO_CONTRACT_VERSION;
   id: string;
   status: AIVideoJobStatus;
   progressPercent: number | null;
@@ -96,6 +101,7 @@ export interface AIVideoJob {
     width: number;
     height: number;
     sha256: string;
+    suggestedTitle?: string;
   };
   error?: {
     code: string;
@@ -112,6 +118,11 @@ export interface AIVideoValidationIssue {
     | "invalid_value"
     | "duplicate_id"
     | "invalid_reference"
-    | "invalid_timeline";
+    | "invalid_timeline"
+    | "unsupported_model"
+    | "unsupported_resolution"
+    | "unsupported_aspect_ratio"
+    | "unsupported_feature"
+    | "invalid_output";
   message: string;
 }
