@@ -30,7 +30,7 @@ export function getWorkerConfiguration(
 ): WorkerConfiguration | null {
   const rawUrl = env.AI_VIDEO_WORKER_URL?.trim();
   const token = env.AI_VIDEO_WORKER_TOKEN?.trim();
-  if (!rawUrl || !token) return null;
+  if (!rawUrl || !token || token.length < 32) return null;
 
   let baseUrl: URL;
   try {
@@ -78,8 +78,16 @@ async function workerFetch(
       ...init,
       headers,
       signal: AbortSignal.timeout(20_000),
+      redirect: "error",
     });
+    const declaredLength = Number(response.headers.get("content-length") ?? 0);
+    if (declaredLength > 2 * 1024 * 1024) {
+      throw new WorkerUnavailableError("Het antwoord van de video-worker is te groot.");
+    }
     const text = await response.text();
+    if (text.length > 2 * 1024 * 1024) {
+      throw new WorkerUnavailableError("Het antwoord van de video-worker is te groot.");
+    }
     let payload: unknown = null;
     if (text) {
       try {
