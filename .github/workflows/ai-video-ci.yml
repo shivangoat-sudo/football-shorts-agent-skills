@@ -42,6 +42,19 @@ jobs:
       - name: Run production build
         run: npm run build
 
+      - name: Package Touchline model Space
+        if: success()
+        run: cd touchline-video-engine && zip -qr ../touchline-video-engine-space.zip .
+
+      - name: Upload Touchline model Space
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: touchline-video-engine-space
+          path: touchline-video-engine-space.zip
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Package complete source archive
         if: success()
         run: git archive --format=zip --output=touchline-ai-video-studio-source.zip HEAD
