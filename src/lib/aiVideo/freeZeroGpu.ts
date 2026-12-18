@@ -4,7 +4,7 @@ import { toBlobURL } from "@ffmpeg/util";
 
 const SPACE_ID = "multimodalart/self-forcing";
 const SPACE_ORIGIN = "https://multimodalart-self-forcing.hf.space";
-const CLIP_SECONDS = 9.8;
+const CLIP_SECONDS = 9.6;
 const MAX_SCENES = 3;
 
 export interface FreeVideoScene {
