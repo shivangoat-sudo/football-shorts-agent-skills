@@ -183,3 +183,70 @@ No private GPU worker, verified WanGP adapter, durable job queue, object storage
 ## Preservation and rollback
 
 Changes are limited to AI Video contract/validation code and this document on `feature/ai-video-generation-integration`. No changes are made to `main`, the editor UI, existing exporter, OAuth, channel identity checks or YouTube publisher. Rollback is a revert of the Phase B changes; no database migration or external resource is created.
+
+
+---
+
+# Authenticated AI Video API — control-plane implementation
+
+## What is implemented
+
+A shared request handler is used by the existing Express server and a Netlify Functions v2 adapter.
+
+All routes require a Firebase Authentication ID token in `Authorization: Bearer <id-token>`:
+
+- `GET /api/ai-video/status` — reports worker configuration and verified capabilities.
+- `GET /api/ai-video/capabilities` — returns current model capabilities.
+- `POST /api/ai-video/jobs` — validates a request against live model capabilities and submits an idempotent job.
+- `GET /api/ai-video/jobs/:id` — retrieves an owner-scoped job.
+- `DELETE /api/ai-video/jobs/:id` — requests cancellation.
+
+Firebase ID tokens are verified server-side using Google's published Secure Token signing certificates. The verifier checks RS256 signature, signing key ID, issuer, audience, subject and token timestamps. No Google access token or Firebase ID token is forwarded to the worker.
+
+## Worker protocol (not yet deployed)
+
+Server-side environment variables:
+
+- `FIREBASE_PROJECT_ID` — Firebase project ID used by the existing Firebase app.
+- `AI_VIDEO_WORKER_URL` — private HTTPS worker base URL.
+- `AI_VIDEO_WORKER_TOKEN` — high-entropy private bearer secret shared with the worker.
+- `AI_VIDEO_OUTPUT_HOSTS` — optional comma-separated allowlist of HTTPS hosts used for signed MP4 downloads.
+
+The worker must implement:
+
+- `GET /v1/capabilities` → `{ "models": [AIVideoModelCapabilities, ...] }`
+- `POST /v1/jobs` with `Idempotency-Key`, `X-Authenticated-User` and JSON `{ "request": AIVideoGenerationRequest }` → an `AIVideoJob`.
+- `GET /v1/jobs/:id` with `X-Authenticated-User` → an owner-scoped `AIVideoJob`.
+- `DELETE /v1/jobs/:id` with `X-Authenticated-User` → cancellation acknowledgement.
+
+The worker must authenticate the shared bearer token, enforce ownership for every job, make idempotency durable, persist job state, validate uploaded reference IDs, and perform actual decode/ffprobe/hash QC before marking a job completed. Completed output must be MP4 and use a signed HTTPS URL on the worker host or an explicitly allowlisted output host.
+
+The API intentionally refuses generation when no worker is configured. No fake job, progress simulation, or local/Colab fallback is created. The worker must not trust the `X-Authenticated-User` header unless the request also has the valid shared worker credential.
+
+## Deployment
+
+- Netlify function source: `netlify/functions/ai-video.ts`.
+- Netlify route rewrites: `/api/ai-video/*` to the function.
+- Existing Express server mounts the same handler for local development and non-Netlify deployments.
+- Add `FIREBASE_PROJECT_ID` to the hosting provider's server-side environment. Add worker URL/token only after a private worker is deployed.
+- Never expose `AI_VIDEO_WORKER_TOKEN` through a `VITE_*` variable or commit it to the repository.
+
+Netlify Functions provide the API adapter, not GPU compute. A separate trusted GPU worker is still required for actual generation. Google Colab free runtimes are not a persistent production worker.
+
+## Security and operational limits
+
+- All API routes require a verified Firebase ID token.
+- The worker token stays server-side and is never returned to the browser.
+- Production worker URLs must use HTTPS. MP4 URLs must use HTTPS and an allowlisted hostname.
+- Requests have bounded schema sizes, per-user in-process rate limits and no-store response headers.
+- Job creation requires an idempotency key; durable deduplication is the worker's responsibility.
+- The in-process rate limit is a basic guard, not a distributed quota. Add host-level rate limiting before multi-instance production use.
+- No media upload route exists yet. Reference upload IDs must be created by a future authenticated upload service before a request can pass generation validation.
+- No database, durable queue, object store, GPU model, rendering, YouTube analytics or unattended publishing is deployed by this phase.
+
+## Local verification
+
+- `npm run test:ai-video`
+- `npm run build`
+
+The API status endpoint reports `worker.status = "unconfigured"` until the private worker URL and token are configured.
