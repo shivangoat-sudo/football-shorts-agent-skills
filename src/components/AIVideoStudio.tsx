@@ -72,7 +72,7 @@ export default function AIVideoStudio({ authUser, onGenerated }: { authUser: Use
         setAvailableModels(status.models);
         if (status.worker.available) {
           setApiConnection("ready");
-          setApiMessage("GPU-worker bereikbaar. De upload-, generatie- en previewstroom in de editor is nog niet aangesloten; de generatieknop blijft daarom uitgeschakeld.");
+          setApiMessage("GPU-worker bereikbaar. De scène-tijdlijn wordt automatisch in korte modelclips verdeeld.");
         } else {
           setApiConnection("unconfigured");
           setApiMessage(status.message ?? "De API werkt, maar er is nog geen GPU-worker gekoppeld.");
@@ -334,9 +334,11 @@ export default function AIVideoStudio({ authUser, onGenerated }: { authUser: Use
                 "API-status niet beschikbaar"}
             </div>
             <p>{apiMessage}</p>
-            {availableModels.length > 0 && <div className="ai-model-list"><strong>Beschikbare modellen</strong><ul>{availableModels.map((model) => <li key={model}>{model}</li>)}</ul></div>}
-            <button type="button" className="ai-button ai-button-primary" disabled title={apiConnection === "ready" ? "De upload-, generatie- en previewstroom moet nog worden aangesloten." : "Worker nog niet geconfigureerd"}>Genereer video</button>
-            <p className="ai-small-note">Geen nep-opdracht of fictieve voortgang. Je project wordt op dit moment lokaal in deze sessie bewerkt.</p>
+            {availableModels.length > 0 && <div className="ai-model-list"><strong>Beschikbare modellen</strong><ul>{availableModels.map((model) => <li key={model.modelId}>{model.displayName} · {model.supportedResolutions.join(", ")} · maximaal {model.maxSingleClipDurationSec}s per clip</li>)}</ul></div>}
+            {generationJob && <div className="ai-generation-progress" role="status" aria-live="polite"><strong>{generationJob.statusMessage}</strong><div>{generationJob.progressPercent === null ? "Bezig..." : `${generationJob.progressPercent}%`}</div></div>}
+            {generationError && <p className="ai-generation-error" role="alert">{generationError}</p>}
+            <button type="button" className="ai-button ai-button-primary" disabled={apiConnection !== "ready" || !selectedModel || issues.length > 0 || generating || draft.characters.length > 0} onClick={handleGenerate}>{generating ? "Video wordt gegenereerd..." : "Genereer video"}</button>
+            <p className="ai-small-note">Scènes worden automatisch opgesplitst in clips van maximaal {selectedModel?.maxSingleClipDurationSec ?? 5} seconden. Laat de Colab-runtime open. Na kwaliteitscontrole gaat de MP4 naar de bestaande YouTube-publicatiestap; uploaden blijft een aparte, expliciete actie.</p>
           </section>
         </aside>
       </div>
