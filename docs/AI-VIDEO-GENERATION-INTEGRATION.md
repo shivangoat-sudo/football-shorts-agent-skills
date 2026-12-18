@@ -15,7 +15,7 @@ De gebruiker bouwt een project in de bestaande Touchline-interface en start daar
 
 ## Gratis gebruik en quota
 
-Hugging Face documenteert op dit moment 5 minuten dagelijkse ZeroGPU-quota voor een geauthenticeerd gratis account en 2 minuten voor anonieme bezoekers. De actuele quota en wachtrijen kunnen veranderen. De engine reserveert volgens de bijbehorende openbare demo ongeveer 90 GPU-seconden per generatie. Touchline beperkt daarom een project tot maximaal drie scènes (ongeveer 30 seconden) en vraagt voor meerdere scènes een gratis Hugging Face read-token.
+Hugging Face documenteert op dit moment 5 minuten dagelijkse ZeroGPU-quota voor een geauthenticeerd gratis account en 2 minuten voor anonieme bezoekers. De actuele quota en wachtrijen kunnen veranderen. De quota reset volgens de documentatie 24 uur na het eerste GPU-gebruik, niet noodzakelijk om middernacht. Hugging Face kan daarnaast request-limieten toepassen; een Hugging Face-medewerker noemde eerder drie ZeroGPU-runs per dag voor gratis accounts. De engine reserveert volgens de bijbehorende openbare demo ongeveer 90 GPU-seconden per generatie. Touchline beperkt daarom een project tot maximaal drie scènes (ongeveer 30 seconden) en vraagt voor meerdere scènes een gratis Hugging Face read-token. Drie scènes zijn een bovengrens, geen gegarandeerde dagelijkse productiecapaciteit.
 
 Bronnen:
 - https://huggingface.co/docs/hub/en/spaces-api-endpoints
