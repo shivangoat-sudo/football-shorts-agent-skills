@@ -116,6 +116,7 @@ export function parseGenerationRequest(value: unknown): AIVideoGenerationRequest
 export function parseModelCapabilities(value: unknown): AIVideoModelCapabilities[] | null {
   if (!isRecord(value) || !Array.isArray(value.models) || value.models.length > 50) return null;
   const models: AIVideoModelCapabilities[] = [];
+  const modelIds = new Set<string>();
 
   for (const item of value.models) {
     if (
@@ -140,6 +141,8 @@ export function parseModelCapabilities(value: unknown): AIVideoModelCapabilities
       !boundedString(item.metadataVersion, 120)
     ) return null;
 
+    if (modelIds.has(item.modelId)) return null;
+    modelIds.add(item.modelId);
     models.push({
       modelId: item.modelId,
       displayName: item.displayName,
@@ -198,8 +201,10 @@ export function parseWorkerJob(
       (value.output.durationSec as number) > AI_VIDEO_MAX_DURATION_SEC ||
       !Number.isInteger(value.output.width) ||
       (value.output.width as number) <= 0 ||
+      (value.output.width as number) > 16384 ||
       !Number.isInteger(value.output.height) ||
       (value.output.height as number) <= 0 ||
+      (value.output.height as number) > 16384 ||
       typeof value.output.sha256 !== "string" ||
       !/^[a-f0-9]{64}$/i.test(value.output.sha256)
     ) return null;
@@ -214,6 +219,7 @@ export function parseWorkerJob(
       downloadUrl.protocol !== "https:" ||
       downloadUrl.username ||
       downloadUrl.password ||
+      downloadUrl.port !== "" ||
       !allowedOutputHosts.has(downloadUrl.hostname.toLowerCase())
     ) return null;
 
