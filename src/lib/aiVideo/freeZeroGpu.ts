@@ -79,7 +79,7 @@ function throwIfAborted(signal?: AbortSignal): void {
 
 /**
  * Uses the public Hugging Face ZeroGPU Self-Forcing Space for text-to-video.
- * One scene produces one approximately 9.8-second silent clip. The model
+ * One scene produces one approximately 9.6-second silent clip. The model
  * streams MPEG-TS chunks; FFmpeg.wasm joins and exports them as a single MP4.
  */
 export async function generateFreeZeroGpuVideo(options: {
