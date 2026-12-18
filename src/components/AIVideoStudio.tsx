@@ -2,7 +2,6 @@ import { useMemo, useRef, useState } from "react";
 import type { ExportedShortResult } from "../lib/shortExporter";
 import { ImagePlus, Plus, Trash2, ArrowUp, ArrowDown, Film, ShieldAlert } from "lucide-react";
 import {
-  AI_VIDEO_MIN_DURATION_SEC,
   type AIVideoDraft,
   type AIVideoSceneDraft,
 } from "../lib/aiVideo/types";
