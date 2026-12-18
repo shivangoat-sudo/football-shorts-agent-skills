@@ -88,7 +88,7 @@ export async function generateFreeZeroGpuVideo(options: {
 
   throwIfAborted(signal);
   onProgress?.({ sceneIndex: 0, totalScenes: scenes.length, percent: 2, message: "Verbinden met jouw eigen Touchline Video Engine..." });
-  const client = await Client.connect(normalizedSpace, { token: token.trim() });
+  const client = await Client.connect(normalizedSpace, { token: token.trim() } as never);
   const clips: Uint8Array[] = [];
   let totalBytes = 0;
 
