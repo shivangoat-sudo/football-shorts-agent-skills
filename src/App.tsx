@@ -228,7 +228,7 @@ export default function App() {
     setExportedShort(result);
     setAiStudioOpen(false);
     setStage("publish");
-    setNotice("AI-video is gegenereerd en gecontroleerd. Controleer de preview en bevestig afzonderlijk als je naar YouTube wilt uploaden.");
+    setNotice("Video is geïmporteerd en basisgecontroleerd. Controleer de preview en bevestig afzonderlijk als je naar YouTube wilt uploaden.");
   }
 
   const confirmedChannel =
