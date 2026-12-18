@@ -57,10 +57,8 @@ See SOURCES_AND_LICENSES.md for the upstream research and licence register. The 
 
 ## Touchline AI Video Studio
 
-The feature branch includes a separate AI Video Studio path. The current zero-cost experiment uses an interactive Google Colab notebook rather than exposing a Colab runtime as a web service. Export a project JSON from the app, generate and assemble Wan 2.1 T2V 1.3B clips in Colab, then import the resulting MP4 into the existing YouTube publisher.
+The feature branch includes an AI Video Studio that starts generation directly from the Touchline interface. It calls a public Hugging Face ZeroGPU Space using the Gradio JavaScript client, receives streamed video fragments, and joins them into an MP4 in the browser. There is no Colab export, separate generation tab, local AI-GPU requirement or manual MP4 import.
 
-- [Interactive Colab notebook](notebooks/Touchline_AI_Video_Colab.ipynb)
-- [Colab workflow and limitations](docs/COLAB-AI-VIDEO-WORKER.md)
-- [AI Video integration and acceptance status](docs/AI-VIDEO-GENERATION-INTEGRATION.md)
+- [AI Video engine, quota and limitations](docs/AI-VIDEO-GENERATION-INTEGRATION.md)
 
-Current limitations: 480p text-to-video, 9:16 or 16:9, clips up to five seconds each, no reference-image identity, generated speech, music or lip-sync. GPU access is not guaranteed. The app does not automatically publish; the existing YouTube confirmation remains required.
+Current free-route limits: up to three text-to-video scenes of approximately 9.6 seconds each per project, with a free Hugging Face read-token recommended for the account's daily GPU quota. Output is 480p; 9:16 is center-cropped from landscape. Reference images, guaranteed character consistency, generated speech, music and lip-sync are not supported. Shared GPU availability and quotas are not guaranteed. The MP4 is passed into the existing YouTube publisher; publishing still requires the existing explicit confirmation.
