@@ -31,6 +31,7 @@ Bronnen:
 - Referentiebeelden, image-to-video en gegarandeerde karakterconsistentie zijn niet ondersteund. Personagebeschrijvingen kunnen wel als tekst in prompts worden opgenomen.
 - De FFmpeg-stap draait als WebAssembly in de browser. De laptop doet dus geen AI-inferentie, maar verwerkt de ontvangen clips wel voor de MP4-export.
 - De Hugging Face-token wordt alleen in React-geheugen gehouden en rechtstreeks aan Hugging Face doorgegeven. Touchline slaat de token niet op en stuurt hem niet naar de eigen server.
+- Prompts en gegenereerde clips worden naar de publieke Hugging Face Space gestuurd. Zet geen vertrouwelijke of persoonlijke informatie in prompts.
 - De token moet alleen leesrechten hebben. Plak hem niet in chat, broncode, GitHub of Netlify-variabelen.
 
 ## Beveiliging en publicatie
