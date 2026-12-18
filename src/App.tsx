@@ -224,6 +224,13 @@ export default function App() {
     setExportedShort(result);
   }
 
+  function handleAIVideoGenerated(result: ExportedShortResult) {
+    setExportedShort(result);
+    setAiStudioOpen(false);
+    setStage("publish");
+    setNotice("AI-video is gegenereerd en gecontroleerd. Controleer de preview en bevestig afzonderlijk als je naar YouTube wilt uploaden.");
+  }
+
   const confirmedChannel =
     myChannels.find((c) => c.id === confirmedChannelId) || null;
 
@@ -312,7 +319,7 @@ export default function App() {
         </header>
 
         <main className="main-container">
-          {aiStudioOpen ? <AIVideoStudio authUser={authUser} /> : (
+          {aiStudioOpen ? <AIVideoStudio authUser={authUser} onGenerated={handleAIVideoGenerated} /> : (
             <>
           <div className="page-header">
             <div className="step-kicker">
