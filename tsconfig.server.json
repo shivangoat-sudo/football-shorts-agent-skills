@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": [
+    "server/aiVideo/**/*.ts",
+    "netlify/functions/**/*.ts",
+    "src/lib/aiVideo/types.ts",
+    "src/lib/aiVideo/validation.ts",
+    "src/lib/aiVideo/handoff.ts"
+  ]
+}
