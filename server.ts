@@ -2,6 +2,7 @@ import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
+import { mountAIVideoExpressRoutes } from "./server/aiVideo/expressAdapter";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = 3000;
@@ -213,7 +214,9 @@ function normalizeAndFilterClips(
 
 async function createApp() {
   const app = express();
+  app.use("/api/ai-video", express.json({ limit: "512kb" }));
   app.use(express.json({ limit: "35mb" }));
+  mountAIVideoExpressRoutes(app);
 
   app.get("/api/health", (_req, res) => {
     res.json({
