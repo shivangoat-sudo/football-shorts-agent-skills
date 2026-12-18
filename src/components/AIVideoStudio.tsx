@@ -181,6 +181,77 @@ export default function AIVideoStudio({ onGenerated }: { onGenerated: (result: E
       <div className="ai-studio-grid">
         <div className="ai-studio-main">
           <section className="ai-panel">
+            <div className="ai-panel-title"><Film size={17} /> Projectinstellingen</div>
+            <label className="ai-field">Hoofdprompt
+              <textarea value={draft.prompt} onChange={(event) => setDraft((current) => ({ ...current, prompt: event.target.value }))} placeholder="Beschrijf de film, visuele stijl, sfeer en het gewenste verhaal..." rows={4} />
+            </label>
+            <div className="ai-settings-grid">
+              <label className="ai-field">Duur (seconden)
+                <input type="number" min={AI_VIDEO_MIN_DURATION_SEC} max={AI_VIDEO_MAX_DURATION_SEC} step={1} value={draft.durationSec} onChange={(event) => updateDuration(Number(event.target.value) || AI_VIDEO_MIN_DURATION_SEC)} />
+              </label>
+              <label className="ai-field">Beeldverhouding
+                <select value={draft.aspectRatio} onChange={(event) => setDraft((current) => ({ ...current, aspectRatio: event.target.value as AIVideoDraft["aspectRatio"] }))}>
+                  {AI_VIDEO_ASPECT_RATIOS.map((ratio) => <option key={ratio} value={ratio}>{ratio}</option>)}
+                </select>
+              </label>
+              <label className="ai-field">Taal
+                <select value={draft.language} onChange={(event) => setDraft((current) => ({ ...current, language: event.target.value }))}>
+                  <option>English</option><option>Nederlands</option><option>Español</option><option>Deutsch</option><option>Français</option>
+                </select>
+              </label>
+            </div>
+          </section>
+
+          <section className="ai-panel">
+            <div className="ai-panel-title"><ImagePlus size={17} /> Personages & referentiebeelden</div>
+            <p>De gratis Wan 2.1 T2V-notebook gebruikt momenteel alleen tekstprompts. Referentieafbeeldingen en vaste personage-identiteit zijn nog niet beschikbaar in deze route.</p>
+          </section>
+
+          <section className="ai-panel">
+            <div className="ai-panel-heading">
+              <div><div className="ai-panel-title">Scènes & tijdlijn</div><p>{draft.scenes.length} scènes · totale lengte {formatTime(draft.durationSec)}</p></div>
+              <button className="ai-button ai-button-secondary" type="button" onClick={addScene}><Plus size={15} /> Scène toevoegen</button>
+            </div>
+            <div className="ai-timeline">
+              {draft.scenes.map((scene, index) => (
+                <button type="button" key={scene.id} className={`ai-timeline-scene ${selectedSceneId === scene.id ? "is-selected" : ""}`} style={{ flexGrow: Math.max(1, scene.endSec - scene.startSec) }} onClick={() => setSelectedSceneId(scene.id)}>
+                  <strong>SCÈNE {index + 1}</strong><span>{formatTime(scene.startSec)} – {formatTime(scene.endSec)}</span>
+                </button>
+              ))}
+            </div>
+            {selectedScene && <div className="ai-scene-editor">
+              <div className="ai-scene-top"><strong>Scène {draft.scenes.findIndex((scene) => scene.id === selectedScene.id) + 1}</strong><div className="ai-scene-actions">
+                <button type="button" className="ai-icon-button" aria-label="Scène omhoog" onClick={() => moveScene(draft.scenes.findIndex((scene) => scene.id === selectedScene.id), -1)}><ArrowUp size={15} /></button>
+                <button type="button" className="ai-icon-button" aria-label="Scène omlaag" onClick={() => moveScene(draft.scenes.findIndex((scene) => scene.id === selectedScene.id), 1)}><ArrowDown size={15} /></button>
+                <button type="button" className="ai-icon-button" aria-label="Scène verwijderen" onClick={() => removeScene(selectedScene.id)} disabled={draft.scenes.length <= 1}><Trash2 size={15} /></button>
+              </div></div>
+              <div className="ai-settings-grid">
+                <label className="ai-field">Start (sec)<input type="number" min="0" max={draft.durationSec} value={selectedScene.startSec} onChange={(event) => updateScene(selectedScene.id, { startSec: Number(event.target.value) })} /></label>
+                <label className="ai-field">Einde (sec)<input type="number" min="1" max={draft.durationSec} value={selectedScene.endSec} onChange={(event) => updateScene(selectedScene.id, { endSec: Number(event.target.value) })} /></label>
+              </div>
+              <label className="ai-field">Actie / scènebeschrijving<textarea rows={3} value={selectedScene.action} onChange={(event) => updateScene(selectedScene.id, { action: event.target.value })} placeholder="Wat gebeurt er precies in beeld?" /></label>
+              <div className="ai-settings-grid">
+                <label className="ai-field">Camera<input value={selectedScene.camera} onChange={(event) => updateScene(selectedScene.id, { camera: event.target.value })} placeholder="Close-up, tracking shot..." /></label>
+                <label className="ai-field">Locatie<input value={selectedScene.location} onChange={(event) => updateScene(selectedScene.id, { location: event.target.value })} placeholder="Waar speelt de scène zich af?" /></label>
+              </div>
+              <label className="ai-field">Personages in deze scène
+                <select multiple value={selectedScene.characterIds} onChange={(event) => updateScene(selectedScene.id, { characterIds: Array.from(event.target.selectedOptions, (option) => option.value) })}>
+                  {draft.characters.map((character) => <option key={character.id} value={character.id}>{character.name}</option>)}
+                </select>
+              </label>
+              <label className="ai-field">Dialoog<input value={selectedScene.dialogue} onChange={(event) => updateScene(selectedScene.id, { dialogue: event.target.value })} placeholder="Gesproken tekst (optioneel)" /></label>
+              <label className="ai-field">Audio / geluid<input value={selectedScene.audioNotes} onChange={(event) => updateScene(selectedScene.id, { audioNotes: event.target.value })} placeholder="Omgevingsgeluid, muziek, effecten..." /></label>
+            </div>}
+          </section>
+        </div>
+
+        <aside className="ai-studio-side">
+          <section className="ai-panel ai-validation-panel">
+            <div className="ai-panel-title"><ShieldAlert size={17} /> Projectcontrole</div>
+            <div className={issues.length ? "ai-validation-count has-issues" : "ai-validation-count"}>{issues.length ? `${issues.length} aandachtspunten` : "Concept is geldig"}</div>
+            {issues.length ? <ul>{issues.map((issue, index) => <li key={`${issue.path}-${index}`}>{issue.message}</li>)}</ul> : <p>De prompt, personages en tijdlijn voldoen aan de basiscontroles.</p>}
+          </section>
+          <section className="ai-panel">
             <div className="ai-panel-title">Gratis Colab-workflow</div>
             <p>1. Exporteer je project. 2. Open de Colab-notebook en upload het JSON-bestand. 3. Genereer de MP4 in je interactieve GPU-sessie. 4. Download de MP4 en importeer hem hier.</p>
             <button type="button" className="ai-button ai-button-primary" disabled={issues.length > 0 || draft.characters.length > 0 || (draft.aspectRatio !== "9:16" && draft.aspectRatio !== "16:9")} onClick={downloadColabProject}>Download project voor Colab</button>
@@ -190,29 +261,6 @@ export default function AIVideoStudio({ onGenerated }: { onGenerated: (result: E
             </label>
             {generationError && <p className="ai-generation-error" role="alert">{generationError}</p>}
             <p className="ai-small-note">De MP4 wordt lokaal gecontroleerd en doorgestuurd naar de bestaande YouTube-publicatiestap. Er draait geen verborgen GPU-worker of publieke Colab-server. YouTube-upload vereist nog steeds je expliciete bevestiging.</p>
-          </section>
-
-          <section className="ai-panel">
-            <div className="ai-panel-title"><ImagePlus size={17} /> Personages & referentiebeelden</div>
-            <p>De gratis Wan 2.1 T2V-notebook gebruikt momenteel alleen tekstprompts. Referentieafbeeldingen en vaste personage-identiteit zijn nog niet beschikbaar in deze route.</p>
-          </section>
-
-          <section className="ai-panel">
-            <div className="ai-panel-title">Generatie</div>
-            <div className={`ai-worker-status ${apiConnection}`}><span className="ai-status-dot" />
-              {apiConnection === "checking" ? "API-status controleren..." :
-                apiConnection === "signed_out" ? "Niet aangemeld bij de API" :
-                apiConnection === "ready" ? "GPU-worker bereikbaar" :
-                apiConnection === "unconfigured" ? "GPU-worker niet gekoppeld" :
-                "API-status niet beschikbaar"}
-            </div>
-            <p>{apiMessage}</p>
-            {availableModels.length > 0 && <div className="ai-model-list"><strong>Beschikbare modellen</strong><ul>{availableModels.map((model) => <li key={model.modelId}>{model.displayName} · {model.supportedResolutions.join(", ")} · maximaal {model.maxSingleClipDurationSec}s per clip</li>)}</ul></div>}
-            {generationJob && <div className="ai-generation-progress" role="status" aria-live="polite"><strong>{generationJob.statusMessage}</strong><div>{generationJob.progressPercent === null ? "Bezig..." : `${generationJob.progressPercent}%`}</div></div>}
-            {!modelSupportsDraft && selectedModel && <p className="ai-small-note">Dit model ondersteunt alleen {selectedModel.supportedAspectRatios.join(" en ")}. Pas de beeldverhouding aan om door te gaan.</p>}
-            {generationError && <p className="ai-generation-error" role="alert">{generationError}</p>}
-            <button type="button" className="ai-button ai-button-primary" disabled={apiConnection !== "ready" || !selectedModel || !modelSupportsDraft || issues.length > 0 || generating || draft.characters.length > 0} onClick={handleGenerate}>{generating ? "Video wordt gegenereerd..." : "Genereer video"}</button>
-            <p className="ai-small-note">Scènes worden automatisch opgesplitst in clips van maximaal {selectedModel?.maxSingleClipDurationSec ?? 5} seconden. Laat de Colab-runtime open. Na kwaliteitscontrole gaat de MP4 naar de bestaande YouTube-publicatiestap; uploaden blijft een aparte, expliciete actie.</p>
           </section>
         </aside>
       </div>
