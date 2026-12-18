@@ -28,7 +28,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function extractFile(value: unknown): GradioFile | null {
   if (typeof value === "string") {
-    if (/^https?:\\/\\//i.test(value)) return { url: value };
+    if (/^https?:\/\//i.test(value)) return { url: value };
     return { path: value };
   }
   if (!isRecord(value)) return null;
@@ -77,8 +77,8 @@ export async function generateFreeZeroGpuVideo(options: {
   onProgress?: (progress: FreeVideoProgress) => void;
 }): Promise<FreeVideoResult> {
   const { scenes, aspectRatio, spaceId, token, signal, onProgress } = options;
-  const normalizedSpace = spaceId.trim().replace(/^https?:\\/\\/(huggingface\\.co\\/spaces\\/)?/i, "").replace(/\\/$/, "");
-  if (!/^[^/\\s]+\\/[^/\\s]+$/.test(normalizedSpace)) {
+  const normalizedSpace = spaceId.trim().replace(/^https?:\/\/(huggingface\.co\/spaces\/)?/i, "").replace(/\/$/, "");
+  if (!/^[^/\s]+\/[^/\s]+$/.test(normalizedSpace)) {
     throw new Error("Vul je eigen Space-ID in als gebruikersnaam/touchline-video-engine.");
   }
   if (!token.trim()) throw new Error("Vul je gratis Hugging Face read-token in om je eigen Space te gebruiken.");
@@ -134,7 +134,7 @@ export async function generateFreeZeroGpuVideo(options: {
       names.push(name);
       await ffmpeg.writeFile(name, clips[index]);
     }
-    await ffmpeg.writeFile("concat.txt", names.map((name) => `file '${name}'`).join("\\n"));
+    await ffmpeg.writeFile("concat.txt", names.map((name) => `file '${name}'`).join("\n"));
     const dimensions = aspectRatio === "9:16" ? { width: 480, height: 832 } : { width: 832, height: 480 };
     const filter = `scale=${dimensions.width}:${dimensions.height}:force_original_aspect_ratio=increase,crop=${dimensions.width}:${dimensions.height}`;
     const exitCode = await ffmpeg.exec([
