@@ -37,6 +37,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function extractFile(value: unknown): GradioFile | null {
+  if (typeof value === "string" && /\\.(ts|mp4)(?:$|[?#])/.test(value)) return { url: value };
   if (!isRecord(value)) return null;
   const nested = isRecord(value.video) ? value.video : value;
   const url = typeof nested.url === "string" ? nested.url : undefined;
@@ -120,6 +121,8 @@ export async function generateFreeZeroGpuVideo(options: {
 
     const job = client.submit("/video_generation_handler_streaming", [prompt, -1, 15]);
     const beforeScene = chunks.length;
+    const cancelJob = () => job.cancel();
+    signal?.addEventListener("abort", cancelJob, { once: true });
 
     try {
       for await (const event of job) {
@@ -169,6 +172,8 @@ export async function generateFreeZeroGpuVideo(options: {
     } catch (error) {
       if (signal?.aborted) job.cancel();
       throw error;
+    } finally {
+      signal?.removeEventListener("abort", cancelJob);
     }
 
     if (chunks.length === beforeScene) {
