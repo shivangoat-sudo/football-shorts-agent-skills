@@ -43,6 +43,10 @@ export default function AIVideoStudio({ onGenerated }: { onGenerated: (result: E
   const [draft, setDraft] = useState<AIVideoDraft>(initialDraft);
   const [selectedSceneId, setSelectedSceneId] = useState(initialDraft.scenes[0].id);
   const [hfToken, setHfToken] = useState("");
+  const [spaceId, setSpaceId] = useState(() => {
+    try { return window.localStorage.getItem("touchline.videoEngine.spaceId") ?? ""; }
+    catch { return ""; }
+  });
   const [generating, setGenerating] = useState(false);
   const [generationError, setGenerationError] = useState("");
   const [generationMessage, setGenerationMessage] = useState("");
@@ -124,8 +128,8 @@ export default function AIVideoStudio({ onGenerated }: { onGenerated: (result: E
       setGenerationError("Vul de hoofdprompt en de beschrijving van iedere scène in.");
       return;
     }
-    if (draft.scenes.length > 1 && !hfToken.trim()) {
-      setGenerationError("Voor meerdere scènes is een gratis Hugging Face read-token nodig. Zonder token is de anonieme GPU-quota te klein.");
+    if (!spaceId.trim() || !hfToken.trim()) {
+      setGenerationError("Vul eerst de Space-ID van jouw eigen Touchline Video Engine en je Hugging Face read-token in.");
       return;
     }
 
@@ -156,7 +160,8 @@ export default function AIVideoStudio({ onGenerated }: { onGenerated: (result: E
       const result = await generateFreeZeroGpuVideo({
         scenes,
         aspectRatio: draft.aspectRatio === "9:16" ? "9:16" : "16:9",
-        token: hfToken.trim() || undefined,
+        spaceId: spaceId.trim(),
+        token: hfToken.trim(),
         signal: controller.signal,
         onProgress: (progress) => {
           setGenerationProgress(Math.round(progress.percent));
@@ -193,9 +198,9 @@ export default function AIVideoStudio({ onGenerated }: { onGenerated: (result: E
         <div>
           <div className="ai-studio-kicker">TOUCHLINE / GENERATIVE VIDEO</div>
           <h1 id="ai-studio-title">AI Video Studio</h1>
-          <p>Ontwerp je scènes en genereer de MP4 rechtstreeks vanuit Touchline via een gratis externe GPU.</p>
+          <p>Ontwerp, genereer en exporteer in Touchline. De AI draait op jouw eigen Touchline Video Engine.</p>
         </div>
-        <span className="ai-studio-status">Gratis ZeroGPU · experimenteel</span>
+        <span className="ai-studio-status">Eigen Wan 2.1-engine · experimenteel</span>
       </header>
 
       <div className="ai-studio-grid">
@@ -269,12 +274,15 @@ export default function AIVideoStudio({ onGenerated }: { onGenerated: (result: E
             {issues.length ? <ul>{issues.map((issue, index) => <li key={`${issue.path}-${index}`}>{issue.message}</li>)}</ul> : <p>De prompt en scène-indeling voldoen aan de basiscontroles.</p>}
           </section>
           <section className="ai-panel">
-            <div className="ai-panel-title">Gratis externe videomotor</div>
-            <label className="ai-field">Hugging Face read-token (aanbevolen)
+            <div className="ai-panel-title">Jouw eigen Video Engine</div>
+            <label className="ai-field">Eigen Space-ID
+              <input autoComplete="off" spellCheck={false} value={spaceId} onChange={(event) => { setSpaceId(event.target.value); try { window.localStorage.setItem("touchline.videoEngine.spaceId", event.target.value); } catch { /* storage may be disabled */ } }} placeholder="jouw-gebruikersnaam/touchline-video-engine" disabled={generating} />
+            </label>
+            <label className="ai-field">Hugging Face read-token
               <input type="password" autoComplete="off" spellCheck={false} value={hfToken} onChange={(event) => setHfToken(event.target.value)} placeholder="hf_..." disabled={generating} />
             </label>
-            <p>Een gratis Hugging Face-account geeft volgens de actuele quota maximaal 5 minuten ZeroGPU per dag. Zonder token geldt een lagere anonieme quota. De token blijft alleen in het geheugen van deze pagina en wordt rechtstreeks aan Hugging Face doorgegeven; hij wordt niet opgeslagen door Touchline. Je prompts en clips gaan wel naar de publieke Hugging Face Space: voer geen vertrouwelijke informatie in.</p>
-            <p><a href="https://huggingface.co/settings/tokens" target="_blank" rel="noreferrer">Maak hier een gratis read-token aan</a>. Gebruik alleen leesrechten.</p>
+            <p>Touchline gebruikt hier jouw eigen Space met onze Wan 2.1-inferencecode. De Space-ID wordt lokaal in deze browser onthouden; je token blijft alleen in het geheugen van deze pagina. De token wordt rechtstreeks aan jouw Space doorgegeven. De gratis GPU heeft beperkte quota en wachtrijen. Je prompts en clips worden verwerkt op jouw Space.</p>
+            <p>Maak een gratis read-token met alleen leesrechten via <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noreferrer">Hugging Face tokeninstellingen</a>. Je hoeft tijdens het maken van video niet van tabblad te wisselen; alleen de eenmalige aanmaak en publicatie van je eigen Space vereisen de Hugging Face-site.</p>
             <button type="button" className="ai-button ai-button-primary" onClick={() => void handleGenerate()} disabled={generating || issues.length > 0 || !draft.prompt.trim() || draft.scenes.some((scene) => !scene.action.trim())}>
               {generating ? "Video wordt gegenereerd..." : "Genereer MP4 in Touchline"}
             </button>
@@ -287,7 +295,7 @@ export default function AIVideoStudio({ onGenerated }: { onGenerated: (result: E
               <button type="button" className="ai-button ai-button-secondary" onClick={cancelGeneration}>Annuleren</button>
             </>}
             {generationError && <p className="ai-generation-error" role="alert">{generationError}</p>}
-            <p className="ai-small-note">De engine maakt stille clips van circa 10 seconden, maximaal drie scènes per video. Referentiebeelden, vaste personage-identiteit, spraak en muziek ontbreken. De browser gebruikt FFmpeg alleen om de ontvangen videoclips tot MP4 samen te voegen. De uiteindelijke MP4 gaat automatisch naar de bestaande YouTube-publicatiestap; uploaden vereist je expliciete bevestiging.</p>
+            <p className="ai-small-note">De eerste engine maakt korte stille clips met Wan 2.1 (1.3B), maximaal drie scènes per video. Referentiebeelden, vaste personage-identiteit, spraak en muziek ontbreken. De browser gebruikt FFmpeg om de ontvangen clips tot één MP4 samen te voegen. De uiteindelijke MP4 gaat automatisch naar de bestaande YouTube-publicatiestap; uploaden vereist je expliciete bevestiging.</p>
           </section>
         </aside>
       </div>
