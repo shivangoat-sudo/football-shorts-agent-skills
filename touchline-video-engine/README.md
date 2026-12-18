@@ -8,6 +8,7 @@ sdk_version: 5.49.1
 python_version: "3.12.12"
 app_file: app.py
 pinned: false
+startup_duration_timeout: 30m
 ---
 
 # Touchline Video Engine
@@ -25,7 +26,7 @@ The model weights are downloaded from the public Wan-AI model repository at firs
 ## Constraints
 
 - Wan2.1 T2V 1.3B, text-to-video, 480p landscape.
-- Experimental short clips; initial profile uses 41 frames (about 2.7 seconds at 15 fps) and 8 denoising steps to fit shared free compute more realistically. Generation time and successful completion are not guaranteed.
+- Experimental short clips; initial profile uses 41 frames (about 2.7 seconds at 15 fps) and 8 denoising steps. Each scene is approximately 2.7 seconds; three scenes produce roughly 8.2 seconds. The GPU function reserves up to 90 seconds per scene to keep three scenes within the documented 5-minute free quota. Generation time and successful completion are not guaranteed.
 - Hugging Face documents 5 GPU minutes per 24-hour quota window for free users invoking ZeroGPU Spaces. This is separate from permission to create/host your own ZeroGPU Space; free accounts may need a community grant to provision ZeroGPU hardware. Queueing and quota can limit output.
 - ZeroGPU currently requires Gradio Spaces. This is infrastructure hosting our code, not an external video-generation API.
 - No audio generation in this first version.
