@@ -319,7 +319,7 @@ export default function App() {
         </header>
 
         <main className="main-container">
-          {aiStudioOpen ? <AIVideoStudio authUser={authUser} onGenerated={handleAIVideoGenerated} /> : (
+          {aiStudioOpen ? <AIVideoStudio onGenerated={handleAIVideoGenerated} /> : (
             <>
           <div className="page-header">
             <div className="step-kicker">
