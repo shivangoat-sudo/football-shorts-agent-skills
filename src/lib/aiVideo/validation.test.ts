@@ -213,8 +213,8 @@ const tests: Array<[string, () => void | Promise<void>]> = [
     );
   }],
   ["maps a completed, validated MP4 to the existing publishing contract", async () => {
-    const ftyp = new Uint8Array(12);
-    ftyp.set([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
+    const ftyp = new Uint8Array(16);
+    ftyp.set([0, 0, 0, 16, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d, 0, 0, 0, 0]);
     const blob = new Blob([ftyp], { type: "video/mp4" });
     const result = await createAIVideoExportedShortResult(
       await jobForBlob(blob),
@@ -229,8 +229,8 @@ const tests: Array<[string, () => void | Promise<void>]> = [
     assert(result.suggestedTitle === "A football story", "suggested title was not preserved");
   }],
   ["blocks failed jobs from being handed to the publisher", async () => {
-    const ftyp = new Uint8Array(12);
-    ftyp.set([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
+    const ftyp = new Uint8Array(16);
+    ftyp.set([0, 0, 0, 16, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d, 0, 0, 0, 0]);
     const blob = new Blob([ftyp], { type: "video/mp4" });
     let blocked = false;
     try {
