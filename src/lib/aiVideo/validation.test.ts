@@ -65,7 +65,7 @@ const capabilities: AIVideoModelCapabilities = {
   supportsMultipleReferenceImages: true,
   supportedAspectRatios: ["9:16", "16:9"],
   supportedResolutions: ["720p", "1080p"],
-  maxSingleClipDurationSec: 15,
+  maxSingleClipDurationSec: 25,
   maxReferenceImagesPerCharacter: 4,
   metadataVersion: "provider-schema-2026-12",
 };
