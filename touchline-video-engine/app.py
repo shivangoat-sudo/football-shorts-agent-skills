@@ -27,7 +27,7 @@ pipe.scheduler = UniPCMultistepScheduler.from_config(
 pipe.to("cuda")
 
 
-@spaces.GPU(duration=120)
+@spaces.GPU(duration=90)
 def generate_video(prompt: str, seed: int, steps: int):
     prompt = (prompt or "").strip()
     if len(prompt) < 12:
