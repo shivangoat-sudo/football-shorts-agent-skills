@@ -1,44 +1,37 @@
-# Touchline AI Video — Colab worker
+# Touchline AI Video — interactieve Colab-workflow
 
-## Starten
+## Waarom geen Colab-worker of tunnel?
 
-1. Open `notebooks/Touchline_AI_Video_Worker.ipynb` in Google Colab.
-2. Selecteer Runtime → Change runtime type → **T4 GPU**.
-3. Voer de cellen van boven naar beneden uit.
-4. De eerste keer wordt Wan 2.1 T2V 1.3B gedownload. Dit kan meerdere GB aan opslag en GPU-geheugen vragen.
-5. Kopieer de tijdelijke HTTPS-URL en de worker-token naar Netlify:
-   - `AI_VIDEO_WORKER_URL` = de Cloudflare trycloudflare HTTPS-URL.
-   - `AI_VIDEO_WORKER_TOKEN` = de token uit de notebook.
-6. Laat de Colab-runtime open. Stop de runtime wanneer je klaar bent; de URL, jobs en gegenereerde bestanden zijn tijdelijk.
+Google Colab managed runtimes verbieden onder meer file hosting, media serving, andere webservices die niet direct bij interactief compute horen, remote proxies en het draaien van distributed workers. Gebruik Colab daarom niet als een publieke API-server of verborgen GPU-worker. Deze repository start geen FastAPI-service, tunnel, cloudflared-proxy of achtergrondworker op Colab.
 
-## Wat deze worker kan
+Officiële regels: https://research.google.com/colaboratory/faq.html
 
-- Wan 2.1 T2V 1.3B, tekst-naar-video.
-- 480p portrait (9:16) of landscape (16:9).
-- Scènes van maximaal 5 seconden; meerdere clips worden met FFmpeg samengevoegd.
-- Eén generatie tegelijk, jobstatus, annuleren, MP4-output, ffprobe-metadata en SHA-256.
-- Worker-token-authenticatie, eigenaarsscope op jobs, idempotency en ondertekende tijdelijke download-URL's.
+## Workflow
 
-## Eerlijke beperkingen
+1. Open Touchline Studio → AI Video Studio.
+2. Maak je prompt en scène-tijdlijn. De huidige gratis notebook ondersteunt alleen 9:16 en 16:9.
+3. Klik **Download project voor Colab** om een JSON-projectbestand te exporteren.
+4. Open `notebooks/Touchline_AI_Video_Worker.ipynb` in Google Colab.
+5. Kies Runtime → Change runtime type → GPU. GPU-toegang is niet gegarandeerd.
+6. Voer de notebookcellen interactief uit en upload het JSON-project wanneer daarom wordt gevraagd.
+7. Wan 2.1 T2V 1.3B genereert de scènes; FFmpeg monteert ze tot een MP4 en controleert de duur en decodeerbaarheid.
+8. Download de MP4 en render-manifest uit Colab.
+9. Ga terug naar Touchline Studio en klik **Importeer gegenereerde MP4**.
+10. Controleer de preview in de bestaande YouTube-publicatiestap. Publiceren blijft een afzonderlijke actie met de bestaande expliciete bevestiging.
 
-- Dit is een **tijdelijke, handmatig gestarte Colab-worker**, geen permanente gratis hosting. Colab kan sessies beëindigen, GPU-toegang beperken of resources niet beschikbaar stellen.
-- De gratis 1.3B-modelkwaliteit en snelheid zijn beperkt; 480p is geen Full HD. Lange video's kunnen veel tijd kosten en kunnen de runtime-limiet overschrijden.
-- Referentieafbeeldingen, vaste personage-identiteit, image-to-video, audio/spraakgeneratie en lipsync zijn niet geïmplementeerd. De worker weigert personage-referenties in plaats van ze stilzwijgend te negeren.
-- Jobs en idempotencygegevens staan in RAM; runtime-stop betekent verlies. Bewaar MP4's lokaal zodra ze klaar zijn.
-- Gebruik geen publieke of gedeelde worker-token. Zet de token uitsluitend in de server-side Netlify environment; nooit in een `VITE_`-variabele.
-- Zet `AI_VIDEO_WORKER_URL` en `AI_VIDEO_WORKER_TOKEN` leeg zodra de sessie is gestopt. Een verlopen tunnel kan anders als onbereikbare worker worden getoond.
+## Huidige modelgrenzen
 
-## Worker API
+- Model: Wan 2.1 T2V 1.3B (tekst-naar-video).
+- Resolutie: 480p.
+- Beeldverhoudingen: 9:16 en 16:9.
+- Maximaal 5 seconden per modelclip; meerdere clips worden op de gevraagde tijdlijn gemonteerd.
+- Geen referentiebeelden, image-to-video, consistente karakter-lock, spraak, muziek of lipsync.
+- Video's tot 300 seconden kunnen als timeline worden aangevraagd, maar langere renders kunnen de beschikbare Colab-sessie of GPU-quota overschrijden.
+- Colab is tijdelijk. Download je output direct; vertrouw niet op blijvende opslag of gegarandeerde GPU-beschikbaarheid.
 
-De worker implementeert het contract dat `server/aiVideo/workerClient.ts` verwacht:
-- `GET /v1/capabilities`
-- `POST /v1/jobs`
-- `GET /v1/jobs/{id}`
-- `DELETE /v1/jobs/{id}`
-- `GET /v1/output/{id}?exp=...&sig=...` (HMAC ondertekende download)
+## Belangrijke veiligheid
 
-De Node/Netlify API blijft verantwoordelijk voor Firebase ID-tokenvalidatie. De worker accepteert uitsluitend de gedeelde server-token en behandelt de Firebase UID als eigenaarssleutel die door de beveiligde API wordt doorgegeven.
-
-## Netlify
-
-Voeg de twee server-side environment variables toe via Site configuration → Environment variables. Herdeploy na het instellen. Gebruik nooit `VITE_AI_VIDEO_WORKER_TOKEN`.
+- Geen worker-token, Firebase-token, API-key of tunnel-URL nodig.
+- Geen Colab-webserver of publieke endpoint.
+- MP4-import blijft lokaal in de browser en gebruikt de bestaande publisher; YouTube uploadt pas na expliciete bevestiging.
+- De huidige MP4-import controleert containerheader, browserleesbare videometadata en bestandsgrootte. De notebook voert ffprobe en een volledige FFmpeg-decodetest uit voordat de output wordt aangeboden.
