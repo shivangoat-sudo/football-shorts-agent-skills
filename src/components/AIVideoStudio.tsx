@@ -93,6 +93,7 @@ export default function AIVideoStudio({ authUser, onGenerated }: { authUser: Use
 
   const supportsReferenceImages = availableModels.some((model) => model.supportsReferenceImages);
   const selectedModel = availableModels.find((model) => model.supportsVideo);
+  const modelSupportsDraft = Boolean(selectedModel?.supportedAspectRatios.includes(draft.aspectRatio));
 
   async function handleGenerate() {
     if (!authUser || !selectedModel || generating || issues.length) return;
@@ -336,8 +337,9 @@ export default function AIVideoStudio({ authUser, onGenerated }: { authUser: Use
             <p>{apiMessage}</p>
             {availableModels.length > 0 && <div className="ai-model-list"><strong>Beschikbare modellen</strong><ul>{availableModels.map((model) => <li key={model.modelId}>{model.displayName} · {model.supportedResolutions.join(", ")} · maximaal {model.maxSingleClipDurationSec}s per clip</li>)}</ul></div>}
             {generationJob && <div className="ai-generation-progress" role="status" aria-live="polite"><strong>{generationJob.statusMessage}</strong><div>{generationJob.progressPercent === null ? "Bezig..." : `${generationJob.progressPercent}%`}</div></div>}
+            {!modelSupportsDraft && selectedModel && <p className="ai-small-note">Dit model ondersteunt alleen {selectedModel.supportedAspectRatios.join(" en ")}. Pas de beeldverhouding aan om door te gaan.</p>}
             {generationError && <p className="ai-generation-error" role="alert">{generationError}</p>}
-            <button type="button" className="ai-button ai-button-primary" disabled={apiConnection !== "ready" || !selectedModel || issues.length > 0 || generating || draft.characters.length > 0} onClick={handleGenerate}>{generating ? "Video wordt gegenereerd..." : "Genereer video"}</button>
+            <button type="button" className="ai-button ai-button-primary" disabled={apiConnection !== "ready" || !selectedModel || !modelSupportsDraft || issues.length > 0 || generating || draft.characters.length > 0} onClick={handleGenerate}>{generating ? "Video wordt gegenereerd..." : "Genereer video"}</button>
             <p className="ai-small-note">Scènes worden automatisch opgesplitst in clips van maximaal {selectedModel?.maxSingleClipDurationSec ?? 5} seconden. Laat de Colab-runtime open. Na kwaliteitscontrole gaat de MP4 naar de bestaande YouTube-publicatiestap; uploaden blijft een aparte, expliciete actie.</p>
           </section>
         </aside>
