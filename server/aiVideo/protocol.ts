@@ -114,7 +114,7 @@ export function parseGenerationRequest(value: unknown): AIVideoGenerationRequest
 }
 
 export function parseModelCapabilities(value: unknown): AIVideoModelCapabilities[] | null {
-  if (!isRecord(value) || !Array.isArray(value.models) || value.models.length > 50) return null;
+  if (!isRecord(value) || !Array.isArray(value.models) || value.models.length === 0 || value.models.length > 50) return null;
   const models: AIVideoModelCapabilities[] = [];
   const modelIds = new Set<string>();
 
