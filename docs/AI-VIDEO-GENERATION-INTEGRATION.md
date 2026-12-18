@@ -256,33 +256,28 @@ The API status endpoint reports `worker.status = "unconfigured"` until the priva
 
 ---
 
-# Phase — manually started Colab worker and generation handoff
+# Current execution model — interactive Colab and manual MP4 handoff
 
-The feature branch now includes an **experimental, manually started Colab worker** and an integrated generation path in AI Video Studio.
+The Colab free-runtime path is intentionally **interactive**, not an API worker. Google Colab managed runtimes prohibit file hosting, media serving, unrelated web services, remote proxies and distributed workers. The repository therefore does not expose a Colab runtime through Cloudflare or another tunnel. See the official [Colab FAQ](https://research.google.com/colaboratory/faq.html).
 
-## Added files and integration
+## Current user flow
 
-- `worker/colab_worker.py` — FastAPI worker for Wan 2.1 T2V 1.3B; one active generation at a time; per-owner jobs; idempotency; signed temporary output URLs; FFmpeg assembly; ffprobe, full decode and SHA-256 checks; render manifest.
-- `worker/requirements.txt` — worker dependencies.
-- `notebooks/Touchline_AI_Video_Worker.ipynb` — Colab setup, GPU check, temporary Cloudflare HTTPS tunnel and capability test.
-- `docs/COLAB-AI-VIDEO-WORKER.md` — setup and operational limitations.
-- `src/components/AIVideoStudio.tsx` — authenticated job submission, polling, progress/error state, MP4 download and handoff.
-- `src/App.tsx` — sends a completed MP4 through the existing `ExportedShortResult` state to the unchanged YouTube publisher.
+1. Design the prompt and timecoded scenes in AI Video Studio.
+2. Export a versioned project JSON file.
+3. Open `notebooks/Touchline_AI_Video_Worker.ipynb` in Colab and select a GPU runtime.
+4. Upload the project JSON in the notebook and run the generation cells interactively.
+5. Wan 2.1 T2V 1.3B generates up to five-second clips; FFmpeg assembles and validates the final MP4.
+6. Download the MP4 and render manifest.
+7. Import the MP4 in AI Video Studio. The browser checks the MP4 container and reads its metadata.
+8. The app creates the existing `ExportedShortResult` and navigates to the unchanged YouTube publisher. The user must still confirm upload.
 
-## Verified worker capability boundary
+## Current limitations
 
-The current Colab adapter is **text-to-video only**:
-- Wan 2.1 T2V 1.3B.
-- 480p output.
-- 9:16 or 16:9.
-- Up to 5 seconds per generated scene clip; scenes are split into clips automatically and assembled to the requested 10–300 second final timeline.
-- No reference images, persistent character identity, generated speech, music or lip-sync. Character uploads are disabled for this worker; requests containing reference characters are rejected.
-- One active job; ephemeral RAM job state and temporary output files.
+- 480p text-to-video only, 9:16 or 16:9.
+- No reference images, character identity lock, image-to-video, generated speech, music or lip-sync.
+- Colab GPU access and session duration are not guaranteed. Longer timelines can exceed the available free session.
+- Manual download/import is required; the Colab notebook does not communicate with the app over a network endpoint.
+- The API control-plane code remains available for a future dedicated, policy-compliant private GPU host. It is not used by the free Colab workflow.
+- No live Colab render or deployment integration has yet been run in the user's account.
 
-Do not infer that the full feature wishlist above is complete. In particular, this does not implement WanGP, image uploads, durable job storage, analytics, unattended generation or permanent GPU hosting.
-
-## Setup and acceptance
-
-Open the notebook at `notebooks/Touchline_AI_Video_Worker.ipynb`, select a Colab T4 GPU runtime and run all cells. Set the printed URL and token as server-side Netlify variables `AI_VIDEO_WORKER_URL` and `AI_VIDEO_WORKER_TOKEN`, then redeploy. Keep the Colab runtime open while generating. The worker URL and job data expire when the Colab session ends.
-
-The app can submit and poll a job, retrieve the signed MP4, verify its container and checksum in the browser, and route it to the existing publisher. Publishing still requires the existing channel confirmation and explicit upload confirmation. Do not claim production-ready end-to-end operation until a real Colab render has been completed and tested in the user's deployment.
+Do not describe the project as fully end-to-end verified until a real Colab render has been imported and reviewed in the deployed app. YouTube upload remains a separate explicit action.
