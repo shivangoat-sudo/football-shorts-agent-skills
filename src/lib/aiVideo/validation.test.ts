@@ -114,6 +114,22 @@ function makeCompletedJob(overrides: Partial<AIVideoJob> = {}): AIVideoJob {
   };
 }
 
+async function sha256(blob: Blob): Promise<string> {
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
+  return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function jobForBlob(blob: Blob, overrides: Partial<AIVideoJob> = {}): Promise<AIVideoJob> {
+  const base = makeCompletedJob(overrides);
+  return {
+    ...base,
+    ...overrides,
+    output: base.output
+      ? { ...base.output, sha256: await sha256(blob) }
+      : undefined,
+  };
+}
+
 const tests: Array<[string, () => void | Promise<void>]> = [
   ["accepts a complete 30-second draft with a continuous timeline", () => {
     assert(validateAIVideoDraft(makeDraft()).length === 0, "valid draft was rejected");
@@ -201,7 +217,7 @@ const tests: Array<[string, () => void | Promise<void>]> = [
     ftyp.set([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
     const blob = new Blob([ftyp], { type: "video/mp4" });
     const result = await createAIVideoExportedShortResult(
-      makeCompletedJob(),
+      await jobForBlob(blob),
       blob,
       () => "blob:test-preview"
     );
@@ -219,7 +235,7 @@ const tests: Array<[string, () => void | Promise<void>]> = [
     let blocked = false;
     try {
       await createAIVideoExportedShortResult(
-        makeCompletedJob({ status: "failed" }),
+        await jobForBlob(blob, { status: "failed" }),
         blob,
         () => "blob:should-not-exist"
       );
@@ -232,7 +248,7 @@ const tests: Array<[string, () => void | Promise<void>]> = [
     const invalidBlob = new Blob(["not a video"], { type: "video/webm" });
     let blocked = false;
     try {
-      await createAIVideoExportedShortResult(makeCompletedJob(), invalidBlob, () => "blob:nope");
+      await createAIVideoExportedShortResult(await jobForBlob(invalidBlob), invalidBlob, () => "blob:nope");
     } catch {
       blocked = true;
     }
