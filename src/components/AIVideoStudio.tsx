@@ -273,7 +273,7 @@ export default function AIVideoStudio({ onGenerated }: { onGenerated: (result: E
             <label className="ai-field">Hugging Face read-token (aanbevolen)
               <input type="password" autoComplete="off" spellCheck={false} value={hfToken} onChange={(event) => setHfToken(event.target.value)} placeholder="hf_..." disabled={generating} />
             </label>
-            <p>Een gratis Hugging Face-account geeft volgens de actuele quota maximaal 5 minuten ZeroGPU per dag. Zonder token geldt een lagere anonieme quota. De token blijft alleen in het geheugen van deze pagina en wordt rechtstreeks aan Hugging Face doorgegeven; hij wordt niet opgeslagen door Touchline.</p>
+            <p>Een gratis Hugging Face-account geeft volgens de actuele quota maximaal 5 minuten ZeroGPU per dag. Zonder token geldt een lagere anonieme quota. De token blijft alleen in het geheugen van deze pagina en wordt rechtstreeks aan Hugging Face doorgegeven; hij wordt niet opgeslagen door Touchline. Je prompts en clips gaan wel naar de publieke Hugging Face Space: voer geen vertrouwelijke informatie in.</p>
             <p><a href="https://huggingface.co/settings/tokens" target="_blank" rel="noreferrer">Maak hier een gratis read-token aan</a>. Gebruik alleen leesrechten.</p>
             <button type="button" className="ai-button ai-button-primary" onClick={() => void handleGenerate()} disabled={generating || issues.length > 0 || !draft.prompt.trim() || draft.scenes.some((scene) => !scene.action.trim())}>
               {generating ? "Video wordt gegenereerd..." : "Genereer MP4 in Touchline"}
