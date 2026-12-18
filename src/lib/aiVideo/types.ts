@@ -3,6 +3,8 @@ export const AI_VIDEO_MIN_DURATION_SEC = 10;
 export const AI_VIDEO_MAX_DURATION_SEC = 300;
 
 export const AI_VIDEO_ASPECT_RATIOS = ["9:16", "16:9", "1:1", "4:3"] as const;
+/** Aspect ratios supported by the current Wan 2.1 Colab notebook. */
+export const AI_VIDEO_COLAB_ASPECT_RATIOS = ["9:16", "16:9"] as const;
 export type AIVideoAspectRatio = (typeof AI_VIDEO_ASPECT_RATIOS)[number];
 
 export interface AIVideoReferenceImageDraft {
