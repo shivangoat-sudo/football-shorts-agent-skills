@@ -135,6 +135,7 @@ def render(job_id: str) -> None:
         work = ROOT / job_id
         work.mkdir(parents=True, exist_ok=True)
         normalized: list[Path] = []
+        scene_manifest: list[dict[str, Any]] = []
         with lock:
             job["statusMessage"] = "Scènes genereren op de Colab-GPU."
         for index, scene in enumerate(scenes):
@@ -170,6 +171,7 @@ def render(job_id: str) -> None:
             export_to_video(frames, str(raw), fps=16)
             normalize_clip(raw, cooked, duration, width, height)
             normalized.append(cooked)
+            scene_manifest.append({"sceneId": scene.get("id"), "startSec": scene.get("startSec"), "endSec": scene.get("endSec"), "prompt": prompt, "clipFile": cooked.name})
             del frames
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
@@ -189,6 +191,7 @@ def render(job_id: str) -> None:
         output = work / "touchline-ai-video.mp4"
         run_command(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i",
                      str(concat_file), "-c", "copy", "-movflags", "+faststart", str(output)])
+        run_command(["ffmpeg", "-v", "error", "-i", str(output), "-f", "null", "-"])
         probe = subprocess.run(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration",
              "-show_entries", "stream=width,height", "-of", "json", str(output)],
@@ -202,6 +205,8 @@ def render(job_id: str) -> None:
         if output.stat().st_size < 100_000:
             raise RuntimeError("De MP4 is te klein om als geldige video te accepteren.")
         digest = hashlib.sha256(output.read_bytes()).hexdigest()
+        manifest = {"contractVersion": CONTRACT_VERSION, "modelId": MODEL_ID, "modelRepo": MODEL_REPO, "resolution": request["resolution"], "aspectRatio": request["aspectRatio"], "fps": 24, "codec": "h264", "requestedDurationSec": request["durationSec"], "measuredDurationSec": round(actual_duration, 2), "width": int(video_stream["width"]), "height": int(video_stream["height"]), "scenes": scene_manifest, "outputFile": output.name, "outputSha256": digest, "validatedAt": now()}
+        (work / "manifest.json").write_text(json.dumps(manifest, indent=2))
         expires = int(time.time()) + 6 * 60 * 60
         signature = hmac.new(TOKEN.encode(), f"{job_id}:{expires}".encode(), hashlib.sha256).hexdigest()
         url = f"{public_base()}/v1/output/{job_id}?{urlencode({'exp': expires, 'sig': signature})}"
