@@ -46,6 +46,19 @@ jobs:
         if: success()
         run: git archive --format=zip --output=touchline-ai-video-studio-source.zip HEAD
 
+      - name: Package Netlify static deployment
+        if: success()
+        run: cd dist && zip -qr ../touchline-netlify-dist.zip .
+
+      - name: Upload Netlify deployment
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: touchline-netlify-dist
+          path: touchline-netlify-dist.zip
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Upload source archive
         if: success()
         uses: actions/upload-artifact@v4
