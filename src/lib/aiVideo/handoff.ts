@@ -41,10 +41,11 @@ export async function createAIVideoExportedShortResult(
     throw new Error("De ontvangen output is geen geldig getypeerd MP4-bestand.");
   }
 
-  const header = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+  const header = new Uint8Array(await blob.slice(0, 16).arrayBuffer());
   const boxType = String.fromCharCode(...header.slice(4, 8));
-  if (boxType !== "ftyp") {
-    throw new Error("De MP4-containerheader ontbreekt; upload is geblokkeerd.");
+  const boxSize = new DataView(header.buffer, header.byteOffset, header.byteLength).getUint32(0);
+  if (boxType !== "ftyp" || header.length < 16 || boxSize < 16 || boxSize > blob.size) {
+    throw new Error("De MP4-containerheader ontbreekt of is afgekapt; upload is geblokkeerd.");
   }
 
   if (!globalThis.crypto?.subtle) {
