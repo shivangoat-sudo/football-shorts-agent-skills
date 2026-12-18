@@ -84,7 +84,7 @@ export default function AIVideoStudio({ onGenerated }: { onGenerated: (result: E
     setImporting(true);
     setGenerationError("");
     try {
-      const result = await importColabMp4(file, draft.prompt.slice(0, 100));
+      const result = await importColabMp4(file, draft.prompt.slice(0, 100), draft.aspectRatio === "9:16" || draft.aspectRatio === "16:9" ? draft.aspectRatio : undefined, draft.durationSec);
       onGenerated(result);
     } catch (error) {
       setGenerationError(error instanceof Error ? error.message : "De MP4 kon niet worden geïmporteerd.");
