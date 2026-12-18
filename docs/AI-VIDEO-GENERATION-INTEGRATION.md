@@ -264,7 +264,7 @@ The Colab free-runtime path is intentionally **interactive**, not an API worker.
 
 1. Design the prompt and timecoded scenes in AI Video Studio.
 2. Export a versioned project JSON file.
-3. Open `notebooks/Touchline_AI_Video_Worker.ipynb` in Colab and select a GPU runtime.
+3. Open `notebooks/Touchline_AI_Video_Colab.ipynb` in Colab and select a GPU runtime.
 4. Upload the project JSON in the notebook and run the generation cells interactively.
 5. Wan 2.1 T2V 1.3B generates up to five-second clips; FFmpeg assembles and validates the final MP4.
 6. Download the MP4 and render manifest.
