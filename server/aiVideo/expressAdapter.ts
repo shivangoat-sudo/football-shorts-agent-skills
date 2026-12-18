@@ -5,9 +5,9 @@ export function mountAIVideoExpressRoutes(app: Express): void {
   app.use("/api/ai-video", async (req: Request, res: Response) => {
     try {
       const headers = new Headers();
-      for (const [key, value] of Object.entries(req.headers)) {
-        if (typeof value === "string") headers.set(key, value);
-        else if (Array.isArray(value)) headers.set(key, value.join(", "));
+      for (const key of ["authorization", "content-type", "idempotency-key"]) {
+        const value = req.header(key);
+        if (value) headers.set(key, value);
       }
       const method = req.method.toUpperCase();
       const body = method === "GET" || method === "HEAD"
