@@ -53,3 +53,14 @@ The original Gemini Files skill from akrindev/google-studio-skills is preserved 
 - Do not claim the system is production-ready until end-to-end acceptance tests pass.
 
 See SOURCES_AND_LICENSES.md for the upstream research and licence register. The root MIT licence covers original material; third-party snapshots retain their stated upstream licence.
+
+
+## Touchline AI Video Studio
+
+The feature branch includes a separate AI Video Studio path. The current zero-cost experiment uses an interactive Google Colab notebook rather than exposing a Colab runtime as a web service. Export a project JSON from the app, generate and assemble Wan 2.1 T2V 1.3B clips in Colab, then import the resulting MP4 into the existing YouTube publisher.
+
+- [Interactive Colab notebook](notebooks/Touchline_AI_Video_Colab.ipynb)
+- [Colab workflow and limitations](docs/COLAB-AI-VIDEO-WORKER.md)
+- [AI Video integration and acceptance status](docs/AI-VIDEO-GENERATION-INTEGRATION.md)
+
+Current limitations: 480p text-to-video, 9:16 or 16:9, clips up to five seconds each, no reference-image identity, generated speech, music or lip-sync. GPU access is not guaranteed. The app does not automatically publish; the existing YouTube confirmation remains required.
