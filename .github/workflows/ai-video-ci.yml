@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/ai-video-generation-integration
+      - feature/touchline-longform-code-engine
   pull_request:
     branches:
       - main
