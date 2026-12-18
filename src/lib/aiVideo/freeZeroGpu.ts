@@ -37,7 +37,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function extractFile(value: unknown): GradioFile | null {
-  if (typeof value === "string" && /\\.(ts|mp4)(?:$|[?#])/.test(value)) return { url: value };
+  if (typeof value === "string" && /\.(ts|mp4)(?:$|[?#])/i.test(value)) return { url: value };
   if (!isRecord(value)) return null;
   const nested = isRecord(value.video) ? value.video : value;
   const url = typeof nested.url === "string" ? nested.url : undefined;
