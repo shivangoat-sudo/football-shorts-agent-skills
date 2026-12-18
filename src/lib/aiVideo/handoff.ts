@@ -47,6 +47,17 @@ export async function createAIVideoExportedShortResult(
     throw new Error("De MP4-containerheader ontbreekt; upload is geblokkeerd.");
   }
 
+  if (!globalThis.crypto?.subtle) {
+    throw new Error("SHA-256-controle wordt niet ondersteund; upload is geblokkeerd.");
+  }
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
+  const actualSha256 = Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+  if (actualSha256 !== output.sha256.toLowerCase()) {
+    throw new Error("De MP4-hash komt niet overeen met de worker-manifest; upload is geblokkeerd.");
+  }
+
   const url = createObjectUrl(blob);
   if (!url) throw new Error("Er kon geen preview-URL voor de MP4 worden aangemaakt.");
 
