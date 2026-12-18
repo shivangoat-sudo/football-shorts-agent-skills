@@ -128,8 +128,16 @@ export async function generateFreeZeroGpuVideo(options: {
       for await (const event of job) {
         throwIfAborted(signal);
 
+        if (event.type === "error") {
+          const failure = event as unknown as { error?: unknown; message?: string };
+          throw new Error(typeof failure.message === "string" ? failure.message : String(failure.error ?? "De Hugging Face-videomotor gaf een fout terug."));
+        }
+
         if (event.type === "status") {
-          const status = event as unknown as { stage?: string; position?: number; eta?: number };
+          const status = event as unknown as { stage?: string; position?: number; eta?: number; message?: string };
+          if (status.stage === "error" || status.stage === "failed") {
+            throw new Error(status.message || "De Hugging Face-videomotor heeft de scène afgebroken.");
+          }
           const detail = status.stage === "pending"
             ? `Scène ${sceneIndex + 1}/${scenes.length}: in de GPU-wachtrij...`
             : status.stage === "generating"
