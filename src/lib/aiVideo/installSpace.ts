@@ -21,7 +21,6 @@ export async function installTouchlineEngine(accessToken: string): Promise<Insta
       repo: { type: "space", name: spaceId },
       accessToken: token,
       sdk: "gradio",
-      hardware: "zero-a10g",
       visibility: "public",
     });
   } catch (error) {
@@ -32,6 +31,22 @@ export async function installTouchlineEngine(accessToken: string): Promise<Insta
       }
       throw new Error(`De eigen Space kon niet worden aangemaakt: ${message}`);
     }
+  }
+
+  const hardwareResponse = await fetch(`https://huggingface.co/api/spaces/${spaceId}/hardware`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ flavor: "zero-a10g" }),
+  });
+  if (!hardwareResponse.ok) {
+    const detail = await hardwareResponse.text();
+    if (hardwareResponse.status === 403 || hardwareResponse.status === 401) {
+      throw new Error("Hugging Face heeft het aanvragen van ZeroGPU geweigerd. Het aanmaken van een Space is gratis, maar eigen GPU-hardware vereist een ZeroGPU-communitygrant of een in aanmerking komend betaald plan. Ik ga geen CPU-only engine installeren die niet bruikbaar is.");
+    }
+    throw new Error(`ZeroGPU-hardware kon niet worden ingesteld (HTTP ${hardwareResponse.status}): ${detail.slice(0, 240)}`);
   }
 
   await uploadFiles({
