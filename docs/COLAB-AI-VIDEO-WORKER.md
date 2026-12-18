@@ -11,7 +11,7 @@ Officiële regels: https://research.google.com/colaboratory/faq.html
 1. Open Touchline Studio → AI Video Studio.
 2. Maak je prompt en scène-tijdlijn. De huidige gratis notebook ondersteunt alleen 9:16 en 16:9.
 3. Klik **Download project voor Colab** om een JSON-projectbestand te exporteren.
-4. Open `notebooks/Touchline_AI_Video_Worker.ipynb` in Google Colab.
+4. Open `notebooks/Touchline_AI_Video_Colab.ipynb` in Google Colab.
 5. Kies Runtime → Change runtime type → GPU. GPU-toegang is niet gegarandeerd.
 6. Voer de notebookcellen interactief uit en upload het JSON-project wanneer daarom wordt gevraagd.
 7. Wan 2.1 T2V 1.3B genereert de scènes; FFmpeg monteert ze tot een MP4 en controleert de duur en decodeerbaarheid.
