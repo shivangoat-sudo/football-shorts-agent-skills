@@ -316,7 +316,7 @@ export default function AIVideoStudio({ onGenerated }: { onGenerated: (result: E
               <button type="button" className="ai-button ai-button-secondary" onClick={cancelGeneration}>Annuleren</button>
             </>}
             {generationError && <p className="ai-generation-error" role="alert">{generationError}</p>}
-            <p className="ai-small-note">De eerste engine maakt korte stille clips met Wan 2.1 (1.3B), maximaal drie scènes per video. Referentiebeelden, vaste personage-identiteit, spraak en muziek ontbreken. De browser gebruikt FFmpeg om de ontvangen clips tot één MP4 samen te voegen. De uiteindelijke MP4 gaat automatisch naar de bestaande YouTube-publicatiestap; uploaden vereist je expliciete bevestiging.</p>
+            <p className="ai-small-note">De eerste engine maakt stille clips van ongeveer 2,7 seconden per scène met Wan 2.1 (1.3B). Drie scènes leveren dus circa 8,2 seconden video op; dit is nog een technische eerste versie, niet de uiteindelijke Shorts-lengte. Referentiebeelden, vaste personage-identiteit, spraak en muziek ontbreken. De browser gebruikt FFmpeg om de ontvangen clips tot één MP4 samen te voegen. De uiteindelijke MP4 gaat automatisch naar de bestaande YouTube-publicatiestap; uploaden vereist je expliciete bevestiging.</p>
           </section>
         </aside>
       </div>
