@@ -137,6 +137,6 @@ test("worker configuration rejects insecure production URLs and missing tokens",
   assert.ok(getWorkerConfiguration({
     NODE_ENV: "production",
     AI_VIDEO_WORKER_URL: "https://worker.example",
-    AI_VIDEO_WORKER_TOKEN: "secret",
+    AI_VIDEO_WORKER_TOKEN: "s".repeat(32),
   } as NodeJS.ProcessEnv));
 });
