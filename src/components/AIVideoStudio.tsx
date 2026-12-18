@@ -1,4 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { User } from "firebase/auth";
+import { fetchAIVideoApiStatus } from "../lib/aiVideo/api";
 import { ImagePlus, Plus, Trash2, ArrowUp, ArrowDown, Film, ShieldAlert } from "lucide-react";
 import {
   AI_VIDEO_ASPECT_RATIOS,
@@ -36,11 +38,51 @@ function formatTime(seconds: number) {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-export default function AIVideoStudio() {
+export default function AIVideoStudio({ authUser }: { authUser: User | null }) {
   const [draft, setDraft] = useState<AIVideoDraft>(initialDraft);
   const [selectedSceneId, setSelectedSceneId] = useState(initialDraft.scenes[0].id);
   const issues = useMemo(() => validateAIVideoDraft(draft), [draft]);
   const selectedScene = draft.scenes.find((scene) => scene.id === selectedSceneId) ?? draft.scenes[0];
+  const [apiConnection, setApiConnection] = useState<"signed_out" | "checking" | "unconfigured" | "ready" | "error">("checking");
+  const [apiMessage, setApiMessage] = useState("De AI Video API-status wordt gecontroleerd.");
+  const [availableModels, setAvailableModels] = useState<string[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    if (!authUser) {
+      setApiConnection("signed_out");
+      setApiMessage("Koppel je Google-account via Publiceren om de beveiligde API-status te controleren.");
+      setAvailableModels([]);
+      return () => controller.abort();
+    }
+
+    setApiConnection("checking");
+    setApiMessage("Beveiligde verbinding controleren...");
+    fetchAIVideoApiStatus(authUser, controller.signal)
+      .then((status) => {
+        if (!active) return;
+        setAvailableModels(status.models.map((model) => model.displayName));
+        if (status.worker.available) {
+          setApiConnection("ready");
+          setApiMessage("GPU-worker bereikbaar. De upload-, generatie- en previewstroom in de editor is nog niet aangesloten; de generatieknop blijft daarom uitgeschakeld.");
+        } else {
+          setApiConnection("unconfigured");
+          setApiMessage(status.message ?? "De API werkt, maar er is nog geen GPU-worker gekoppeld.");
+        }
+      })
+      .catch((error: unknown) => {
+        if (!active || controller.signal.aborted) return;
+        setApiConnection("error");
+        setApiMessage(error instanceof Error ? error.message : "De API-status kon niet worden opgehaald.");
+        setAvailableModels([]);
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [authUser]);
 
   function updateScene(id: string, patch: Partial<AIVideoSceneDraft>) {
     setDraft((current) => ({
@@ -217,9 +259,16 @@ export default function AIVideoStudio() {
           </section>
           <section className="ai-panel">
             <div className="ai-panel-title">Generatie</div>
-            <div className="ai-worker-status"><span className="ai-status-dot" /> GPU-worker niet gekoppeld</div>
-            <p>De editor is beschikbaar. Videogeneratie wordt pas ingeschakeld nadat een echte GPU-worker en de modelmogelijkheden zijn geverifieerd.</p>
-            <button type="button" className="ai-button ai-button-primary" disabled title="Worker nog niet geconfigureerd">Genereer video</button>
+            <div className={`ai-worker-status ${apiConnection}`}><span className="ai-status-dot" />
+              {apiConnection === "checking" ? "API-status controleren..." :
+                apiConnection === "signed_out" ? "Niet aangemeld bij de API" :
+                apiConnection === "ready" ? "GPU-worker bereikbaar" :
+                apiConnection === "unconfigured" ? "GPU-worker niet gekoppeld" :
+                "API-status niet beschikbaar"}
+            </div>
+            <p>{apiMessage}</p>
+            {availableModels.length > 0 && <div className="ai-model-list"><strong>Beschikbare modellen</strong><ul>{availableModels.map((model) => <li key={model}>{model}</li>)}</ul></div>}
+            <button type="button" className="ai-button ai-button-primary" disabled title={apiConnection === "ready" ? "De upload-, generatie- en previewstroom moet nog worden aangesloten." : "Worker nog niet geconfigureerd"}>Genereer video</button>
             <p className="ai-small-note">Geen nep-opdracht of fictieve voortgang. Je project wordt op dit moment lokaal in deze sessie bewerkt.</p>
           </section>
         </aside>
