@@ -75,7 +75,7 @@ export default function AIVideoStudio({ onGenerated }: { onGenerated: (result: E
     anchor.href = url;
     anchor.download = "touchline-ai-video-project.json";
     anchor.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setGenerationError("");
   }
 
