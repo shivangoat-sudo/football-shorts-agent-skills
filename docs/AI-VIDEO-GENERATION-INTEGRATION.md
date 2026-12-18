@@ -9,7 +9,7 @@ De gebruiker bouwt een project in de bestaande Touchline-interface en start daar
 - Publieke Hugging Face Space: [multimodalart/self-forcing](https://huggingface.co/spaces/multimodalart/self-forcing).
 - Model: Self-Forcing op basis van Wan 2.1 T2V 1.3B.
 - Aanroep: Gradio JavaScript Client, endpoint `/video_generation_handler_streaming`.
-- De engine genereert tekst-naar-video. Iedere scène wordt als een afzonderlijke clip van ongeveer 9,8 seconden aangevraagd.
+- De engine genereert tekst-naar-video. Iedere scène wordt als een afzonderlijke clip van ongeveer 9,6 seconden aangevraagd.
 - De Space levert MPEG-TS-fragmenten. De browser haalt die fragmenten op en gebruikt FFmpeg.wasm om ze samen te voegen tot één MP4.
 - De MP4 wordt als `ExportedShortResult` aan de bestaande YouTube-publicatiestap doorgegeven. Publiceren blijft een afzonderlijke, expliciete actie.
 
@@ -25,7 +25,7 @@ Bronnen:
 ## Beperkingen — expliciet
 
 - Gratis gedeelde GPU's zijn niet gegarandeerd beschikbaar; een Space kan in de wachtrij staan, pauzeren of zijn API wijzigen.
-- De huidige route maakt maximaal drie clips van circa 9,8 seconden per project. Langere video's zijn niet beschikbaar in deze gratis integratie.
+- De huidige route maakt maximaal drie clips van circa 9,6 seconden per project. Langere video's zijn niet beschikbaar in deze gratis integratie.
 - Het model produceert 480p-landscape. Voor 9:16 wordt het beeld bij de MP4-export gecentreerd bijgesneden; dit kan beeldinformatie aan de zijkanten verliezen.
 - De huidige route genereert geen audio, spraak, muziek of lipsync.
 - Referentiebeelden, image-to-video en gegarandeerde karakterconsistentie zijn niet ondersteund. Personagebeschrijvingen kunnen wel als tekst in prompts worden opgenomen.
