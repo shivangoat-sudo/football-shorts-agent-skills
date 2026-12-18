@@ -262,9 +262,9 @@ export default function AIVideoStudio({ authUser, onGenerated }: { authUser: Use
 
           <section className="ai-panel">
             <div className="ai-panel-heading">
-              <div><div className="ai-panel-title"><ImagePlus size={17} /> Personages</div><p>Voeg referentiebeelden toe om het uiterlijk per scène te beschrijven.</p></div>
-              <label className="ai-button ai-button-secondary"> <Plus size={15} /> Personage
-                <input type="file" accept="image/*" hidden onChange={(event) => { addCharacter(event.target.files?.[0]); event.currentTarget.value = ""; }} />
+              <div><div className="ai-panel-title"><ImagePlus size={17} /> Personages</div><p>{supportsReferenceImages ? "Referentiebeelden worden door het actieve model ondersteund." : "Wan 2.1 T2V op de gratis Colab-worker ondersteunt nog geen referentiebeelden. Genereer voorlopig zonder personages."}</p></div>
+              <label className="ai-button ai-button-secondary" aria-disabled={!supportsReferenceImages} title={!supportsReferenceImages ? "Niet ondersteund door dit model" : undefined}> <Plus size={15} /> Personage
+                <input type="file" accept="image/*" hidden disabled={!supportsReferenceImages} onChange={(event) => { addCharacter(event.target.files?.[0]); event.currentTarget.value = ""; }} />
               </label>
             </div>
             {draft.characters.length === 0 ? <div className="ai-empty">Nog geen personages. Voeg een personage met een referentieafbeelding toe.</div> : draft.characters.map((character) => (
