@@ -37,7 +37,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function extractFile(value: unknown): GradioFile | null {
-  if (typeof value === "string" && /\.(ts|mp4)(?:$|[?#])/i.test(value)) return { url: value };
+  if (typeof value === "string" && /\.(ts|mp4)(?:$|[?#])/i.test(value)) return /^https?:\/\//i.test(value) || value.includes("file=") ? { url: value } : { path: value };
   if (!isRecord(value)) return null;
   const nested = isRecord(value.video) ? value.video : value;
   const url = typeof nested.url === "string" ? nested.url : undefined;
@@ -50,7 +50,7 @@ function extractFile(value: unknown): GradioFile | null {
 
 function resolveFileUrl(file: GradioFile): string {
   if (file.url) return new URL(file.url, SPACE_ORIGIN).toString();
-  if (file.path) return `${SPACE_ORIGIN}/gradio_api/file=${encodeURIComponent(file.path)}`;
+  if (file.path) return `${SPACE_ORIGIN}/gradio_api/file=${file.path.split("/").map(encodeURIComponent).join("/")}`;
   throw new Error("Hugging Face heeft een videofragment zonder downloadlocatie teruggegeven.");
 }
 
