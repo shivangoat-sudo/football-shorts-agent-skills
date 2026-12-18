@@ -1,0 +1,8 @@
+gradio==5.49.1
+spaces
+torch
+diffusers>=0.35.0
+transformers
+accelerate
+ftfy
+imageio[ffmpeg]
