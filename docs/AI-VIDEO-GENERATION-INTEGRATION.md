@@ -252,3 +252,37 @@ Netlify Functions provide the API adapter, not GPU compute. A separate trusted G
 - `npm run build`
 
 The API status endpoint reports `worker.status = "unconfigured"` until the private worker URL and token are configured.
+
+
+---
+
+# Phase — manually started Colab worker and generation handoff
+
+The feature branch now includes an **experimental, manually started Colab worker** and an integrated generation path in AI Video Studio.
+
+## Added files and integration
+
+- `worker/colab_worker.py` — FastAPI worker for Wan 2.1 T2V 1.3B; one active generation at a time; per-owner jobs; idempotency; signed temporary output URLs; FFmpeg assembly; ffprobe, full decode and SHA-256 checks; render manifest.
+- `worker/requirements.txt` — worker dependencies.
+- `notebooks/Touchline_AI_Video_Worker.ipynb` — Colab setup, GPU check, temporary Cloudflare HTTPS tunnel and capability test.
+- `docs/COLAB-AI-VIDEO-WORKER.md` — setup and operational limitations.
+- `src/components/AIVideoStudio.tsx` — authenticated job submission, polling, progress/error state, MP4 download and handoff.
+- `src/App.tsx` — sends a completed MP4 through the existing `ExportedShortResult` state to the unchanged YouTube publisher.
+
+## Verified worker capability boundary
+
+The current Colab adapter is **text-to-video only**:
+- Wan 2.1 T2V 1.3B.
+- 480p output.
+- 9:16 or 16:9.
+- Up to 5 seconds per generated scene clip; scenes are split into clips automatically and assembled to the requested 10–300 second final timeline.
+- No reference images, persistent character identity, generated speech, music or lip-sync. Character uploads are disabled for this worker; requests containing reference characters are rejected.
+- One active job; ephemeral RAM job state and temporary output files.
+
+Do not infer that the full feature wishlist above is complete. In particular, this does not implement WanGP, image uploads, durable job storage, analytics, unattended generation or permanent GPU hosting.
+
+## Setup and acceptance
+
+Open the notebook at `notebooks/Touchline_AI_Video_Worker.ipynb`, select a Colab T4 GPU runtime and run all cells. Set the printed URL and token as server-side Netlify variables `AI_VIDEO_WORKER_URL` and `AI_VIDEO_WORKER_TOKEN`, then redeploy. Keep the Colab runtime open while generating. The worker URL and job data expire when the Colab session ends.
+
+The app can submit and poll a job, retrieve the signed MP4, verify its container and checksum in the browser, and route it to the existing publisher. Publishing still requires the existing channel confirmation and explicit upload confirmation. Do not claim production-ready end-to-end operation until a real Colab render has been completed and tested in the user's deployment.
