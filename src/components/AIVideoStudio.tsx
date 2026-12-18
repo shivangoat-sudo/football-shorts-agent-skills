@@ -149,7 +149,7 @@ export default function AIVideoStudio({ onGenerated }: { onGenerated: (result: E
       return;
     }
     if (!spaceId.trim() || !hfToken.trim()) {
-      setGenerationError("Vul eerst de Space-ID van jouw eigen Touchline Video Engine en je Hugging Face read-token in.");
+      setGenerationError("Vul eerst de Space-ID van jouw eigen Touchline Video Engine en je Hugging Face-token (schrijfrechten voor installatie) in.");
       return;
     }
 
@@ -278,7 +278,7 @@ export default function AIVideoStudio({ onGenerated }: { onGenerated: (result: E
               <p>Elke scène wordt als een afzonderlijke clip van ongeveer 10 seconden gegenereerd.</p>
               <label className="ai-field">Actie / scènebeschrijving<textarea rows={3} value={selectedScene.action} onChange={(event) => updateScene(selectedScene.id, { action: event.target.value })} placeholder="Wat gebeurt er precies in beeld?" disabled={generating || installing} /></label>
               <div className="ai-settings-grid">
-                <label className="ai-field">Camera<input value={selectedScene.camera} onChange={(event) => updateScene(selectedScene.id, { camera: event.target.value })} placeholder="Close-up, tracking shot..." disabled={generating} /></label>
+                <label className="ai-field">Camera<input value={selectedScene.camera} onChange={(event) => updateScene(selectedScene.id, { camera: event.target.value })} placeholder="Close-up, tracking shot..." disabled={generating || installing} /></label>
                 <label className="ai-field">Locatie<input value={selectedScene.location} onChange={(event) => updateScene(selectedScene.id, { location: event.target.value })} placeholder="Waar speelt de scène zich af?" disabled={generating} /></label>
               </div>
               <label className="ai-field">Dialoog (wordt niet als audio gegenereerd)<input value={selectedScene.dialogue} onChange={(event) => updateScene(selectedScene.id, { dialogue: event.target.value })} placeholder="Gesproken tekst (alleen als productienotitie)" disabled={generating} /></label>
@@ -296,13 +296,14 @@ export default function AIVideoStudio({ onGenerated }: { onGenerated: (result: E
           <section className="ai-panel">
             <div className="ai-panel-title">Jouw eigen Video Engine</div>
             <label className="ai-field">Eigen Space-ID
-              <input autoComplete="off" spellCheck={false} value={spaceId} onChange={(event) => { setSpaceId(event.target.value); try { window.localStorage.setItem("touchline.videoEngine.spaceId", event.target.value); } catch { /* storage may be disabled */ } }} placeholder="jouw-gebruikersnaam/touchline-video-engine" disabled={generating} />
+              <input autoComplete="off" spellCheck={false} value={spaceId} onChange={(event) => { setSpaceId(event.target.value); try { window.localStorage.setItem("touchline.videoEngine.spaceId", event.target.value); } catch { /* storage may be disabled */ } }} placeholder="jouw-gebruikersnaam/touchline-video-engine" disabled={generating || installing} />
             </label>
             <label className="ai-field">Hugging Face read-token
               <input type="password" autoComplete="off" spellCheck={false} value={hfToken} onChange={(event) => setHfToken(event.target.value)} placeholder="hf_..." disabled={generating || installing} />
             </label>
             <p>Gebruik de knop hieronder om jouw eigen publieke ZeroGPU-Space automatisch aan te maken en onze modelcode te uploaden. Daarvoor is een Hugging Face-token met schrijfrechten nodig. De token blijft alleen in het geheugen van deze pagina en wordt niet opgeslagen door Touchline. Daarna kun je alle video’s vanuit deze interface maken. De gratis GPU heeft beperkte quota en wachtrijen.</p>
-            <p>Maak een token via <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noreferrer">Hugging Face tokeninstellingen</a>. Kies schrijfrechten voor de eenmalige installatie. Je hoeft daarna niet meer naar een ander tabblad om video’s te genereren.</p>\n            <button type="button" className="ai-button ai-button-secondary" onClick={() => void handleInstallEngine()} disabled={installing || generating || !hfToken.trim()}>{installing ? "Engine installeren..." : spaceId ? "Engine opnieuw installeren / bijwerken" : "Maak mijn eigen Video Engine aan"}</button>\n            {installMessage && <p role="status">{installMessage}</p>}
+            <p>Maak een token via <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noreferrer">Hugging Face tokeninstellingen</a>. Kies schrijfrechten voor de eenmalige installatie. Je hoeft daarna niet meer naar een ander tabblad om video’s te genereren.</p>
+            <button type="button" className="ai-button ai-button-secondary" onClick={() => void handleInstallEngine()} disabled={installing || generating || !hfToken.trim()}>{installing ? "Engine installeren..." : spaceId ? "Engine opnieuw installeren / bijwerken" : "Maak mijn eigen Video Engine aan"}</button>\n            {installMessage && <p role="status">{installMessage}</p>}
             <button type="button" className="ai-button ai-button-primary" onClick={() => void handleGenerate()} disabled={generating || installing || !spaceId.trim() || !hfToken.trim() || issues.length > 0 || !draft.prompt.trim() || draft.scenes.some((scene) => !scene.action.trim())}>
               {generating ? "Video wordt gegenereerd..." : "Genereer MP4 in Touchline"}
             </button>
