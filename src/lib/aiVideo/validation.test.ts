@@ -2,6 +2,7 @@ import { createAIVideoExportedShortResult } from "./handoff";
 import { validateAIVideoDraft, validateAIVideoGenerationRequest } from "./validation";
 import {
   AI_VIDEO_CONTRACT_VERSION,
+  AI_VIDEO_COLAB_ASPECT_RATIOS,
   type AIVideoDraft,
   type AIVideoGenerationRequest,
   type AIVideoJob,
@@ -131,6 +132,12 @@ async function jobForBlob(blob: Blob, overrides: Partial<AIVideoJob> = {}): Prom
 }
 
 const tests: Array<[string, () => void | Promise<void>]> = [
+  ["exposes only aspect ratios supported by the current Colab renderer", () => {
+    assert(
+      AI_VIDEO_COLAB_ASPECT_RATIOS.join(",") === "9:16,16:9",
+      "Colab UI options must match the notebook's supported aspect ratios"
+    );
+  }],
   ["accepts a complete 30-second draft with a continuous timeline", () => {
     assert(validateAIVideoDraft(makeDraft()).length === 0, "valid draft was rejected");
   }],
