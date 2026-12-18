@@ -55,10 +55,15 @@ The original Gemini Files skill from akrindev/google-studio-skills is preserved 
 See SOURCES_AND_LICENSES.md for the upstream research and licence register. The root MIT licence covers original material; third-party snapshots retain their stated upstream licence.
 
 
-## Touchline AI Video Studio
+## Touchline Video Studio — long-form code renderer
 
-The feature branch includes an AI Video Studio that starts generation directly from the Touchline interface. It calls a public Hugging Face ZeroGPU Space using the Gradio JavaScript client, receives streamed video fragments, and joins them into an MP4 in the browser. There is no Colab export, separate generation tab, local AI-GPU requirement or manual MP4 import.
+The active studio UI uses a browser-based deterministic graphics renderer rather than a hosted video-generation API. It builds a continuous stylised football/stadium animation from a production brief and exports MP4 through FFmpeg.wasm.
 
-- [AI Video engine, quota and limitations](docs/AI-VIDEO-GENERATION-INTEGRATION.md)
+- Duration presets from 00:30 through 08:00.
+- One locked wide camera, one persistent stadium environment and a continuous timeline.
+- Story beats are planned in up-to-30-second blocks; beat transitions fade the editorial overlay rather than cutting to unrelated camera angles.
+- 480p output at 18 fps, H.264 MP4, silent in this first renderer.
+- The browser records the canvas in real time. An eight-minute project therefore takes at least about eight minutes to render; keep the tab open and in the foreground.
+- This is a stylised code-generated football animation, not photorealistic AI footage. It does not generate spoken dialogue, commentary or music.
 
-Current free-route limits: up to three text-to-video scenes of approximately 9.6 seconds each per project, with a free Hugging Face read-token recommended for the account's daily GPU quota. Output is 480p; 9:16 is center-cropped from landscape. Reference images, guaranteed character consistency, generated speech, music and lip-sync are not supported. Shared GPU availability and quotas are not guaranteed. The MP4 is passed into the existing YouTube publisher; publishing still requires the existing explicit confirmation.
+The previous Wan/ZeroGPU integration modules remain in the repository as an experimental path, but are no longer the active long-form studio workflow. The existing YouTube publishing handoff remains separate and requires explicit user confirmation.
