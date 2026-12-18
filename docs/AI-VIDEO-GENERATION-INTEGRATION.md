@@ -207,7 +207,7 @@ Firebase ID tokens are verified server-side using Google's published Secure Toke
 
 Server-side environment variables:
 
-- `FIREBASE_PROJECT_ID` — Firebase project ID used by the existing Firebase app.
+- `FIREBASE_PROJECT_ID` — optional override for the Firebase project ID; when omitted, the API reads the existing public project ID from `firebase-applet-config.json`.
 - `AI_VIDEO_WORKER_URL` — private HTTPS worker base URL.
 - `AI_VIDEO_WORKER_TOKEN` — high-entropy private bearer secret shared with the worker.
 - `AI_VIDEO_OUTPUT_HOSTS` — optional comma-separated allowlist of HTTPS hosts used for signed MP4 downloads.
@@ -228,6 +228,7 @@ The API intentionally refuses generation when no worker is configured. No fake j
 - Netlify function source: `netlify/functions/ai-video.ts`.
 - Netlify route rewrites: `/api/ai-video/*` to the function.
 - Existing Express server mounts the same handler for local development and non-Netlify deployments.
+- The AI Video Studio frontend uses the signed-in Firebase user to fetch the live API/worker status and displays verified model names when available.
 - Add `FIREBASE_PROJECT_ID` to the hosting provider's server-side environment. Add worker URL/token only after a private worker is deployed.
 - Never expose `AI_VIDEO_WORKER_TOKEN` through a `VITE_*` variable or commit it to the repository.
 
@@ -247,6 +248,7 @@ Netlify Functions provide the API adapter, not GPU compute. A separate trusted G
 ## Local verification
 
 - `npm run test:ai-video`
+- `npm run typecheck:server`
 - `npm run build`
 
 The API status endpoint reports `worker.status = "unconfigured"` until the private worker URL and token are configured.
