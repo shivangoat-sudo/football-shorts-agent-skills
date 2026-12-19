@@ -1,5 +1,6 @@
 import { FFmpeg } from "@ffmpeg/ffmpeg";
-import { toBlobURL } from "@ffmpeg/util";
+import coreURL from "@ffmpeg/core/dist/umd/ffmpeg-core.js?url";
+import wasmURL from "@ffmpeg/core/dist/umd/ffmpeg-core.wasm?url";
 import { createLongVideoPlan, type LongVideoPlan, type LongVideoBeat, type VideoAspect } from "./longFormEngine";
 
 export interface LongVideoRenderProgress {
@@ -23,11 +24,7 @@ async function getFFmpeg(): Promise<FFmpeg> {
   if (!ffmpegPromise) {
     ffmpegPromise = (async () => {
       const ffmpeg = new FFmpeg();
-      const base = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
-      const [coreURL, wasmURL] = await Promise.all([
-        toBlobURL(`${base}/ffmpeg-core.js`, "text/javascript"),
-        toBlobURL(`${base}/ffmpeg-core.wasm`, "application/wasm"),
-      ]);
+      // Load the bundled same-origin WASM assets; no runtime CDN fetch is needed.
       await ffmpeg.load({ coreURL, wasmURL });
       return ffmpeg;
     })().catch((error) => { ffmpegPromise = null; throw error; });
