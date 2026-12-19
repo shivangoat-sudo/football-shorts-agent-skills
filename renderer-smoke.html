@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Touchline renderer browser smoke test</title>
+</head>
+<body>
+  <main>
+    <h1>Touchline renderer browser smoke test</h1>
+    <button id="render" type="button">Render 30-second test video</button>
+    <p id="status" role="status">READY</p>
+    <progress id="progress" max="100" value="0"></progress>
+    <video id="preview" controls playsinline></video>
+    <script type="module" src="/tests/browser/renderer-smoke.js"></script>
+  </main>
+</body>
+</html>
