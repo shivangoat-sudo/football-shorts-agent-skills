@@ -40,6 +40,12 @@ jobs:
       - name: Type-check server and Netlify API
         run: npm run typecheck:server
 
+      - name: Install Chromium for browser renderer test
+        run: npx playwright install --with-deps chromium
+
+      - name: Test real browser recording and MP4 conversion
+        run: npm run test:renderer:browser
+
       - name: Run production build
         run: npm run build
 
