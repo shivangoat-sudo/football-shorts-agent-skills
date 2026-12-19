@@ -13,7 +13,7 @@ button.addEventListener("click", async () => {
   try {
     const result = await renderLongFormVideo({
       prompt: "A continuous football match under stadium lights. Red team builds an attack against white team.",
-      durationSec: 8,
+      durationSec: 30,
       aspectRatio: "16:9",
       onProgress: (item) => { progress.value = item.percent; status.textContent = item.message; },
     });
