@@ -5,6 +5,8 @@ test("records a real browser video and converts it to a playable MP4", async ({ 
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
   await page.goto("/renderer-smoke.html");
+  expect(await page.evaluate(() => window.__touchlineRenderState)).toBe("ready");
+  expect(pageErrors).toEqual([]);
   await page.getByRole("button", { name: "Render 30-second test video" }).click();
   await page.waitForFunction(
     () => window.__touchlineRenderState === "success" || window.__touchlineRenderState === "failed",
