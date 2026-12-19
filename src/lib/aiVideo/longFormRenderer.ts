@@ -85,6 +85,17 @@ function drawStadium(ctx: CanvasRenderingContext2D, w: number, h: number, t: num
     ctx.lineTo(w * (0.97 - row * 0.008), h * (0.18 + row * 0.045));
     ctx.stroke();
   }
+  // A persistent crowd layer adds scale and atmosphere without changing the camera.
+  for (let row = 0; row < 5; row += 1) {
+    const y = h * (0.205 + row * 0.038);
+    for (let seat = 0; seat < 84; seat += 1) {
+      const x = w * (0.055 + seat * 0.0107);
+      const seed = (seat * 17 + row * 31) % 11;
+      ctx.fillStyle = seed < 4 ? "rgba(226,238,248,.42)" : seed < 7 ? "rgba(142,229,189,.34)" : "rgba(210,80,96,.30)";
+      ctx.fillRect(x, y + Math.sin(seat * 1.8 + row) * h * 0.002, Math.max(1, w * 0.0015), Math.max(1, h * 0.006));
+    }
+  }
+
   for (const x of [w * 0.09, w * 0.91]) {
     const glow = ctx.createRadialGradient(x, h * 0.13, 1, x, h * 0.13, h * 0.2);
     glow.addColorStop(0, `rgba(219,242,255,${0.28 + pulse * 0.12})`);
@@ -127,16 +138,49 @@ function drawStadium(ctx: CanvasRenderingContext2D, w: number, h: number, t: num
     [0.84, 0.56],
   ];
   positions.forEach(([px, py], i) => {
-    const drift = Math.sin(t * 0.32 + i * 1.7) * 0.012 + Math.cos(t * 0.16 + i) * 0.008;
+    const movement = beat.visualPhase === "climax" ? 1.8 : beat.visualPhase === "pressure" ? 1.25 : 1;
+    const drift = Math.sin(t * 0.32 * movement + i * 1.7) * 0.012 + Math.cos(t * 0.16 + i) * 0.008;
     const x = fieldX + (px + drift + (beat.visualPhase === "climax" ? phaseProgress * 0.015 : 0)) * fieldW;
     const y = fieldY + py * fieldH + Math.sin(t * 0.42 + i * 2.1) * fieldH * 0.009;
-    ctx.fillStyle = i % 2 ? "#f5f7fb" : "#c83345";
-    ctx.beginPath(); ctx.arc(x, y, Math.max(3, h * 0.012), 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "rgba(0,0,0,.35)";
-    ctx.beginPath(); ctx.ellipse(x, y + h * 0.012, h * 0.011, h * 0.004, 0, 0, Math.PI * 2); ctx.fill();
+    const scale = 0.72 + py * 0.58;
+    const playerH = h * 0.052 * scale;
+    const playerW = playerH * 0.48;
+    const stride = Math.sin(t * 5.2 + i * 1.9) * playerH * 0.12;
+    const shirt = i % 2 ? "#f5f7fb" : "#c83345";
+    // Ground shadow, two animated legs, torso, arms and head make players readable at 480p.
+    ctx.fillStyle = "rgba(0,0,0,.38)";
+    ctx.beginPath(); ctx.ellipse(x, y + playerH * 0.47, playerW * 0.8, playerH * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = i % 2 ? "#172033" : "#20283a";
+    ctx.lineWidth = Math.max(2, playerH * 0.12);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x - playerW * 0.16, y + playerH * 0.16); ctx.lineTo(x - playerW * 0.22 + stride, y + playerH * 0.43);
+    ctx.moveTo(x + playerW * 0.16, y + playerH * 0.16); ctx.lineTo(x + playerW * 0.22 - stride, y + playerH * 0.43);
+    ctx.stroke();
+    ctx.fillStyle = shirt;
+    ctx.beginPath();
+    ctx.moveTo(x - playerW * 0.34, y - playerH * 0.13);
+    ctx.lineTo(x + playerW * 0.34, y - playerH * 0.13);
+    ctx.lineTo(x + playerW * 0.27, y + playerH * 0.20);
+    ctx.lineTo(x - playerW * 0.27, y + playerH * 0.20);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = shirt;
+    ctx.lineWidth = Math.max(2, playerH * 0.10);
+    ctx.beginPath();
+    ctx.moveTo(x - playerW * 0.28, y - playerH * 0.07); ctx.lineTo(x - playerW * 0.48, y + playerH * 0.12);
+    ctx.moveTo(x + playerW * 0.28, y - playerH * 0.07); ctx.lineTo(x + playerW * 0.48, y + playerH * 0.12);
+    ctx.stroke();
+    ctx.fillStyle = "#d8a987";
+    ctx.beginPath(); ctx.arc(x, y - playerH * 0.29, playerH * 0.13, 0, Math.PI * 2); ctx.fill();
   });
-  const ballX = fieldX + fieldW * (0.39 + 0.24 * (0.5 + Math.sin(t * 0.21) * 0.5));
+  const ballPhase = t * (beat.visualPhase === "climax" ? 0.42 : 0.21);
+  const ballX = fieldX + fieldW * (0.39 + 0.24 * (0.5 + Math.sin(ballPhase) * 0.5));
   const ballY = fieldY + fieldH * (0.5 + Math.sin(t * 0.38) * 0.12);
+  // A short, subtle motion trail makes ball movement legible without implying a camera cut.
+  for (let trail = 4; trail >= 1; trail -= 1) {
+    ctx.fillStyle = `rgba(255,255,255,${0.045 + (4 - trail) * 0.025})`;
+    ctx.beginPath(); ctx.arc(ballX - trail * w * 0.004, ballY - trail * h * 0.0015, Math.max(1.5, h * 0.008 - trail), 0, Math.PI * 2); ctx.fill();
+  }
   ctx.fillStyle = "#ffffff";
   ctx.beginPath(); ctx.arc(ballX, ballY, Math.max(3, h * 0.008), 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = "rgba(5,15,20,.75)";
