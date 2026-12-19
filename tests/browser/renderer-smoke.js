@@ -13,18 +13,20 @@ button.addEventListener("click", async () => {
   try {
     const result = await renderLongFormVideo({
       prompt: "A continuous football match under stadium lights. Red team builds an attack against white team.",
-      durationSec: 30,
+      durationSec: 8,
       aspectRatio: "16:9",
       onProgress: (item) => { progress.value = item.percent; status.textContent = item.message; },
     });
     const url = URL.createObjectURL(result.blob);
-    preview.src = url;
     preview.dataset.mime = result.blob.type;
     preview.dataset.bytes = String(result.blob.size);
-    await new Promise((resolve, reject) => {
-      preview.onloadedmetadata = resolve;
-      preview.onerror = () => reject(new Error("MP4 preview could not load"));
+    const metadataReady = new Promise((resolve, reject) => {
+      preview.addEventListener("loadedmetadata", resolve, { once: true });
+      preview.addEventListener("error", () => reject(new Error("MP4 preview could not load")), { once: true });
     });
+    preview.src = url;
+    preview.load();
+    await metadataReady;
     preview.dataset.duration = String(preview.duration);
     status.textContent = "MP4_OK";
     window.__touchlineRenderState = "success";
