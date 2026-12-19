@@ -58,7 +58,7 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number)
 function drawStadium(ctx: CanvasRenderingContext2D, w: number, h: number, t: number, beat: LongVideoBeat, plan: LongVideoPlan) {
   const phaseProgress = (t % 30) / 30;
   const pulse = 0.5 + Math.sin(t * 0.18) * 0.025;
-  const zoom = 1 + Math.sin(t * 0.025) * 0.012;
+  const zoom = 1; // Truly locked camera: no zoom, pan or angle changes.
   const cx = w / 2;
   const cy = h / 2;
   ctx.save();
@@ -296,16 +296,25 @@ export async function renderLongFormVideo(options: {
   if (options.signal?.aborted) throw new DOMException("Renderen geannuleerd.", "AbortError");
   options.onProgress?.({ percent: 99, elapsedSec: plan.durationSec, totalSec: plan.durationSec, message: "WebM omzetten naar MP4..." });
   const ffmpeg = await getFFmpeg();
+  if (options.signal?.aborted) throw new DOMException("Renderen geannuleerd.", "AbortError");
+  const terminateOnAbort = () => {
+    ffmpegPromise = null;
+    ffmpeg.terminate();
+  };
+  options.signal?.addEventListener("abort", terminateOnAbort, { once: true });
   try {
     await ffmpeg.writeFile("touchline-longform-input.webm", new Uint8Array(await webm.arrayBuffer()));
+    if (options.signal?.aborted) throw new DOMException("Renderen geannuleerd.", "AbortError");
     const exitCode = await ffmpeg.exec([
       "-i", "touchline-longform-input.webm",
       "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
       "-pix_fmt", "yuv420p", "-r", String(plan.fps), "-movflags", "+faststart",
       "touchline-longform-output.mp4",
     ]);
+    if (options.signal?.aborted) throw new DOMException("Renderen geannuleerd.", "AbortError");
     if (exitCode !== 0) throw new Error("FFmpeg kon de lange video niet omzetten naar MP4.");
     const output = await ffmpeg.readFile("touchline-longform-output.mp4");
+    if (options.signal?.aborted) throw new DOMException("Renderen geannuleerd.", "AbortError");
     if (!(output instanceof Uint8Array) || output.byteLength < 10_000) throw new Error("De MP4-export is leeg of ongeldig.");
     const buffer = new ArrayBuffer(output.byteLength);
     new Uint8Array(buffer).set(output);
@@ -313,7 +322,11 @@ export async function renderLongFormVideo(options: {
     if (blob.size < 10_000) throw new Error("De MP4-export is te klein om een geldige video te zijn.");
     options.onProgress?.({ percent: 100, elapsedSec: plan.durationSec, totalSec: plan.durationSec, message: "MP4 klaar." });
     return { blob, filename: `touchline-longform-${Date.now()}.mp4`, durationSec: plan.durationSec, width: plan.width, height: plan.height };
+  } catch (error) {
+    if (options.signal?.aborted) throw new DOMException("Renderen geannuleerd.", "AbortError");
+    throw error;
   } finally {
+    options.signal?.removeEventListener("abort", terminateOnAbort);
     try { await ffmpeg.deleteFile("touchline-longform-input.webm"); } catch { /* temporary */ }
     try { await ffmpeg.deleteFile("touchline-longform-output.mp4"); } catch { /* temporary */ }
   }
