@@ -6,7 +6,17 @@ test("records a real browser video and converts it to a playable MP4", async ({ 
   page.on("pageerror", error => pageErrors.push(error.message));
   await page.goto("/renderer-smoke.html");
   await page.getByRole("button", { name: "Render 30-second test video" }).click();
-  await expect(page.locator("#status")).toHaveText("MP4_OK", { timeout: 130_000 });
+  await page.waitForFunction(
+    () => window.__touchlineRenderState === "success" || window.__touchlineRenderState === "failed",
+    null,
+    { timeout: 130_000 },
+  );
+  const renderState = await page.evaluate(() => window.__touchlineRenderState);
+  if (renderState !== "success") {
+    const error = await page.locator("#status").innerText();
+    throw new Error(`Browser renderer failed: ${error}`);
+  }
+  await expect(page.locator("#status")).toHaveText("MP4_OK");
   const video = page.locator("#preview");
   await expect(video).toHaveAttribute("data-mime", "video/mp4");
   const metadata = await video.evaluate(element => ({
